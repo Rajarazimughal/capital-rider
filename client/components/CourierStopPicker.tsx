@@ -1,0 +1,11 @@
+
+import {useEffect,useState} from "react";
+import type {Location} from "../data";
+type Hit={name:string;lat:number;lng:number};
+export function CourierStopPicker({value,onChange,index}:{value:Location|null;onChange:(v:Location|null)=>void;index:number}){
+ const [query,setQuery]=useState(value?.name??""),[hits,setHits]=useState<Hit[]>([]),[busy,setBusy]=useState(false);
+ useEffect(()=>{setQuery(value?.name??"");},[value?.id]);
+ useEffect(()=>{const q=query.trim();if(q.length<2||value?.name===q){setHits([]);return;}const controller=new AbortController();const timer=window.setTimeout(async()=>{try{const r=await fetch("https://photon.komoot.io/api/?limit=8&lat=33.6844&lon=73.0479&lang=en&q="+encodeURIComponent(q),{signal:controller.signal});const d=await r.json();setHits((d.features??[]).map((f:any)=>{const p=f.properties??{},c=f.geometry?.coordinates??[];return {name:[p.name,p.street,p.suburb,p.city,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(", "),lat:Number(c[1]),lng:Number(c[0])};}).filter((h:Hit)=>h.name&&Number.isFinite(h.lat)&&Number.isFinite(h.lng)));}catch{if(!controller.signal.aborted)setHits([]);}},350);return()=>{controller.abort();window.clearTimeout(timer);};},[query,value?.name]);
+ async function choose(h:Hit){setBusy(true);try{const r=await fetch("/app-api/locations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:h.name,lat:h.lat,lng:h.lng})});const d=await r.json();if(!r.ok)throw Error(d.error??"Could not save stop.");const v={id:String(d.id),name:h.name,area:d.area??"",lat:Number(d.lat),lng:Number(d.lng)} as Location;onChange(v);setQuery(v.name);setHits([]);}catch(e){setHits([]);}finally{setBusy(false);}}
+ return <div className="space-y-1"><label className="text-xs font-medium">Stop {index}</label><input value={query} onChange={e=>{setQuery(e.target.value);onChange(null);}} placeholder="Search an extra delivery stop" className="w-full rounded-lg border bg-background px-3 py-2 text-sm"/>{busy&&<p className="text-xs text-secondary">Saving location…</p>}{hits.length>0&&<div className="max-h-40 overflow-y-auto rounded-lg border bg-background">{hits.map((h,i)=><button type="button" key={i} onClick={()=>void choose(h)} className="block w-full border-b p-2 text-left text-xs last:border-0">{h.name}</button>)}</div>}</div>;
+}
