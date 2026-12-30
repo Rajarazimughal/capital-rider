@@ -1,0 +1,30 @@
+
+{
+	"kind": "spec",
+	"version": 1,
+	"appName": "Capital Rider",
+	"appSlug": "capital-ride-driver",
+	"audience": "Capital Rider passengers and drivers booking and managing rides in Islamabad from their phones",
+	"jobs": [
+		"Book a local ride with pickup, drop-off, vehicle and passenger fare offer",
+		"Track ride status, driver assignment, cash payment and ride history",
+		"Manage driver availability, active rides, earnings and 0% commission",
+		"Manage profile, settings, notifications, safety and support"
+	],
+	"theme": "modern",
+	"formFactor": "mobile",
+	"plannedPages": [
+		{
+			"name": "Bookings",
+			"url": "/",
+			"job": "See my rides for today and upcoming",
+			"icon": "ClipboardList"
+		},
+		{
+			"name": "Me",
+			"url": "/me",
+			"job": "Pick my name and see my status",
+			"icon": "User"
+		}
+	]
+}
