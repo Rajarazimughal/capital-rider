@@ -27,3 +27,39 @@ export function auth(c: AuthContext): AuthClient {
     },
   };
 }
+export const session = {
+  async get() {
+    try {
+      const raw = localStorage.getItem("cr-user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+  async state() {
+    const user = await session.get();
+    return { user, canSignIn: true };
+  },
+};
+
+export function signIn(returnTo?: string): void {
+  const name = prompt("اپنا نام لکھیں") || "مہمان";
+  const user = {
+    id: "guest",
+    email: "guest@capitalrider.pk",
+    emailVerified: true,
+    name,
+    role: "user",
+  };
+  localStorage.setItem("cr-user", JSON.stringify(user));
+  if (returnTo) {
+    location.href = returnTo;
+  } else {
+    location.reload();
+  }
+}
+
+export function signOut(): void {
+  localStorage.removeItem("cr-user");
+  location.reload();
+}
