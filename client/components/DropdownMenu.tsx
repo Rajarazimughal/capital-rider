@@ -146,7 +146,7 @@ export const DropdownMenuSubTrigger = forwardRef<
     return (
       <VaulDrawer.Trigger asChild>
         <button
-          ref={ref as React.Ref<HTMLButtonElement>}
+          ref={ref as unknown as React.Ref<HTMLButtonElement>}
           type="button"
           data-slot="dropdown-menu-sub-trigger"
           data-inset={inset || undefined}
@@ -333,14 +333,14 @@ export const DropdownMenuItem = forwardRef<
   return (
     <VaulDrawer.Close asChild>
       <button
-        ref={ref as React.Ref<HTMLButtonElement>}
+        ref={ref as unknown as React.Ref<HTMLButtonElement>}
         type="button"
         data-slot="dropdown-menu-item"
         data-inset={inset || undefined}
         data-variant={variant}
         onClick={(e) => {
           haptic("selection");
-          (onClick as React.MouseEventHandler<HTMLButtonElement> | undefined)?.(e);
+          (onClick as unknown as React.MouseEventHandler<HTMLButtonElement> | undefined)?.(e);
           onSelect?.(e.nativeEvent);
         }}
         className={cn(
@@ -353,7 +353,7 @@ export const DropdownMenuItem = forwardRef<
           "data-[variant=destructive]:[&_svg]:!text-error-ink",
           className,
         )}
-        {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+        {...(props as unknown as React.ButtonHTMLAttributes<HTMLButtonElement>)}
       >
         {children}
       </button>
@@ -398,7 +398,7 @@ export const DropdownMenuCheckboxItem = forwardRef<
   const isChecked = checked === true;
   return (
     <button
-      ref={ref as React.Ref<HTMLButtonElement>}
+      ref={ref as unknown as React.Ref<HTMLButtonElement>}
       type="button"
       role="menuitemcheckbox"
       aria-checked={isChecked}
@@ -458,7 +458,7 @@ export const DropdownMenuRadioItem = forwardRef<
   return (
     <VaulDrawer.Close asChild>
       <button
-        ref={ref as React.Ref<HTMLButtonElement>}
+        ref={ref as unknown as React.Ref<HTMLButtonElement>}
         type="button"
         role="menuitemradio"
         aria-checked={isSelected}
