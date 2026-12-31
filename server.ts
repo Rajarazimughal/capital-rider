@@ -8,7 +8,7 @@ types.setTypeParser(types.builtins.NUMERIC, (v) => Number(v));
 types.setTypeParser(types.builtins.INT8, (v) => Number(v));
 types.setTypeParser(types.builtins.DATE, (v) => v);
 
-type Env = { DATABASE_URL: string; BUCKET: R2Bucket; ABLY_API_KEY?: string; NEON_AUTH_JWKS_URL?: string; NEON_AUTH_BASE_URL?: string };
+type Env = { DATABASE_URL: string; ABLY_API_KEY?: string; NEON_AUTH_JWKS_URL?: string; NEON_AUTH_BASE_URL?: string };
 type AuthUser = { id: string; email?: string; emailVerified?: boolean; name?: string; image?: string };
 const app = new Hono<{ Bindings: Env; Variables: { user: AuthUser } }>();
 const DEV_AUTH_BASE_URL = "https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth";
