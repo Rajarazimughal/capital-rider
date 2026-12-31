@@ -193,13 +193,13 @@ export const DropdownMenuSubContent = forwardRef<
   if (isMobile) {
     return (
       <VaulDrawer.Portal>
-        <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <VaulDrawer.Overlay className="fixed inset-0 z-[9999] bg-black/50" />
         <VaulDrawer.Content
           ref={ref}
           data-slot="dropdown-menu-sub-content"
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-2xl border-t border-border-weak bg-raised text-primary shadow-lg outline-none",
-            "max-h-[90dvh]",
+            "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[min(88vw,22rem)] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
+            "max-h-[100dvh]",
             className,
             "w-full max-w-full min-w-0",
           )}
@@ -264,13 +264,13 @@ export const DropdownMenuContent = forwardRef<
 
   return (
     <VaulDrawer.Portal>
-      <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
+      <VaulDrawer.Overlay className="fixed inset-0 z-[9999] bg-black/50" />
       <VaulDrawer.Content
         ref={ref}
         data-slot="dropdown-menu-content"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-2xl border-t border-border-weak bg-raised text-primary shadow-lg outline-none",
-          "max-h-[90dvh]",
+          "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[min(88vw,22rem)] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
+          "max-h-[100dvh]",
           className,
           "w-full max-w-full min-w-0",
         )}
