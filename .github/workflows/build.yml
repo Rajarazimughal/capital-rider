@@ -1,8 +1,9 @@
-
-name: Build
+name: Build and Worker Validation
 
 on:
   push:
+    branches:
+      - "**"
   workflow_dispatch:
 
 jobs:
@@ -13,68 +14,43 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
 
-      - name: Unzip and build
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare page imports
         shell: bash
         run: |
           set -euo pipefail
-
-          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)"
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP file not found in repository root."
-            exit 1
+          if [ -d client/page ] && [ ! -d client/pages ]; then
+            mv client/page client/pages
           fi
-
-          echo "ZIP file: $ZIP_FILE"
-
-          mkdir -p project
-          unzip -q -o "$ZIP_FILE" -d project
-
-          PACKAGE_JSON="$(find project -type f -name package.json -not -path '*/node_modules/*' -print -quit)"
-
-          if [ -z "$PACKAGE_JSON" ]; then
-            echo "ERROR: package.json not found inside ZIP."
-            find project -maxdepth 4 -type d -print
+          test -d client/pages || {
+            echo "ERROR: client/pages directory is missing."
             exit 1
-          fi
+          }
 
-          DIR="$(dirname "$PACKAGE_JSON")"
+      - name: Build frontend
+        run: npx vite build
 
-          echo "Project directory: $DIR"
-          cd "$DIR"
+      - name: Verify frontend output
+        run: |
+          test -s dist/index.html
+          echo "Frontend output verified."
 
-          echo "Installing dependencies..."
-          npm install --no-audit --no-fund
+      - name: Validate Cloudflare Worker bundle (dry run only)
+        run: npx --yes wrangler@latest deploy --dry-run
 
-          echo "Running production build..."
-          npm run build
-
-          if [ ! -d dist ]; then
-            echo "ERROR: Build finished but dist folder was not created."
-            exit 1
-          fi
-
-          if [ ! -f package-lock.json ]; then
-            echo "ERROR: package-lock.json was not created."
-            exit 1
-          fi
-
-          mkdir -p "$GITHUB_WORKSPACE/website-build"
-
-          cp -a dist "$GITHUB_WORKSPACE/website-build/dist"
-          cp package-lock.json "$GITHUB_WORKSPACE/website-build/package-lock.json"
-
-          echo "Build and artifact preparation successful."
-
-      - name: Save build artifact
+      - name: Save frontend build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: capital-rider-website-build
-          path: website-build/
+          name: capital-rider-frontend-build
+          path: dist/
           if-no-files-found: error
           retention-days: 14
