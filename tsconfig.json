@@ -29,7 +29,12 @@
   },
   "include": [
     "client",
-    "server.ts",
+    "auth.ts",
     "auth.d.ts"
+  ],
+  "exclude": [
+    "server.ts",
+    "node_modules",
+    "dist"
   ]
 }
