@@ -25,7 +25,7 @@ app.use("/app-api/*", async (c, next) => {
         remoteJwks = createRemoteJWKSet(new URL(jwksUrl));
         remoteJwksUrl = jwksUrl;
       }
-      const verified = await jwtVerify(token, remoteJwks, { issuer: baseUrl });
+      const verified = await jwtVerify(token, remoteJwks, { issuer: new URL(baseUrl).origin });
       const claims = verified.payload;
       if (typeof claims.sub === "string") c.set("user", {
         id: claims.sub,
