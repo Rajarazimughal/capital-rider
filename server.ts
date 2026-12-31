@@ -36,11 +36,13 @@ app.use("/app-api/*", async (c, next) => {
       });
     } catch (error) {
       const failure = error as { name?: unknown; code?: unknown };
-      // Safe auth diagnostics: never log the bearer token or user details.
-      console.warn("[auth] JWT verification failed", {
-        name: typeof failure?.name === "string" ? failure.name : "UnknownError",
-        code: typeof failure?.code === "string" ? failure.code : "unknown",
-      });
+      const diagnosticName = typeof failure?.name === "string" ? failure.name : "UnknownError";
+      const diagnosticCode = typeof failure?.code === "string" ? failure.code : "unknown";
+      // Development-only diagnostic; never expose or log bearer tokens or user details.
+      if ((c.env as Env & { ENVIRONMENT?: string }).ENVIRONMENT === "development-preview") {
+        c.header("X-Auth-Debug", diagnosticName + ":" + diagnosticCode);
+      }
+      console.warn("[auth] JWT verification failed", { name: diagnosticName, code: diagnosticCode });
     }
   }
   await next();
