@@ -8,7 +8,7 @@ export const session = {
   },
   async state(){const user=await session.get();return {user,canSignIn:true};}
 };
-export async function signOut():Promise<void>{try{await authClient.signOut();}finally{window.location.href="/login";}}
+export async function signOut():Promise<void>{try{await authClient.signOut({});}finally{window.location.href="/login";}}
 let cachedToken:string|null=null,cachedUntil=0;
 export async function getApiBearerToken():Promise<string|null>{
  if(cachedToken&&Date.now()<cachedUntil)return cachedToken;
