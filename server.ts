@@ -2,13 +2,42 @@
 import { Hono } from "hono";
 import { neon, types } from "@neondatabase/serverless";
 import { auth } from "./auth";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 types.setTypeParser(types.builtins.NUMERIC, (v) => Number(v));
 types.setTypeParser(types.builtins.INT8, (v) => Number(v));
 types.setTypeParser(types.builtins.DATE, (v) => v);
 
-type Env = { DATABASE_URL: string; BUCKET: R2Bucket; ABLY_API_KEY?: string };
-const app = new Hono<{ Bindings: Env }>();
+type Env = { DATABASE_URL: string; BUCKET: R2Bucket; ABLY_API_KEY?: string; NEON_AUTH_JWKS_URL?: string; NEON_AUTH_BASE_URL?: string };
+type AuthUser = { id: string; email?: string; emailVerified?: boolean; name?: string; image?: string };
+const app = new Hono<{ Bindings: Env; Variables: { user: AuthUser } }>();
+const DEV_AUTH_BASE_URL = "https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth";
+let remoteJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+let remoteJwksUrl = "";
+app.use("/app-api/*", async (c, next) => {
+  const header = c.req.header("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (token) {
+    try {
+      const baseUrl = c.env.NEON_AUTH_BASE_URL || DEV_AUTH_BASE_URL;
+      const jwksUrl = c.env.NEON_AUTH_JWKS_URL || baseUrl.replace(/\\/$/, "") + "/.well-known/jwks.json";
+      if (!remoteJwks || remoteJwksUrl !== jwksUrl) {
+        remoteJwks = createRemoteJWKSet(new URL(jwksUrl));
+        remoteJwksUrl = jwksUrl;
+      }
+      const verified = await jwtVerify(token, remoteJwks, { issuer: baseUrl });
+      const claims = verified.payload;
+      if (typeof claims.sub === "string") c.set("user", {
+        id: claims.sub,
+        email: typeof claims.email === "string" ? claims.email : undefined,
+        emailVerified: claims.email_verified === true,
+        name: typeof claims.name === "string" ? claims.name : undefined,
+        image: typeof claims.picture === "string" ? claims.picture : undefined,
+      });
+    } catch { /* invalid/expired JWT stays unauthenticated */ }
+  }
+  await next();
+});
 
 
 
