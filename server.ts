@@ -696,6 +696,27 @@ app.patch("/app-api/driver-applications/:id", async (c) => {
  }
  return c.json({status:"rejected",rejectionReason:a.rejection_reason});
 });
+app.post("/app-api/files", async (c) => {
+ const user=auth(c).user();
+ if(!user)return c.json({error:"Sign in required"},401);
+ const contentType=(c.req.header("Content-Type")||"").split(";")[0].trim().toLowerCase();
+ if(!["image/jpeg","image/png","image/webp"].includes(contentType))return c.json({error:"Please upload a JPG, PNG, or WebP photo."},415);
+ const length=Number(c.req.header("Content-Length")||0);
+ if(length>10*1024*1024)return c.json({error:"Photo is too large. Maximum size is 10 MB."},413);
+ const body=await c.req.arrayBuffer();
+ if(!body.byteLength)return c.json({error:"The photo file is empty. Please take the photo again."},400);
+ if(body.byteLength>10*1024*1024)return c.json({error:"Photo is too large. Maximum size is 10 MB."},413);
+ const key=crypto.randomUUID();
+ await c.env.BUCKET.put("files/"+key,body,{httpMetadata:{contentType}});
+ try {
+  const sql=neon(c.env.DATABASE_URL);
+  await sql`INSERT INTO files(key,owner_id,content_type) VALUES(${key},${user.id},${contentType})`;
+ } catch(error) {
+  await c.env.BUCKET.delete("files/"+key);
+  throw error;
+ }
+ return c.json({key},201);
+});
 app.get("/app-api/files/:key", async (c) => {
  const user=auth(c).user(); if(!user) return c.json({error:"Sign in required"},401);
  const sql=neon(c.env.DATABASE_URL), key=c.req.param("key");
