@@ -20,6 +20,16 @@ CREATE TABLE IF NOT EXISTS passenger_profiles (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS passenger_profiles_user_id_uidx ON passenger_profiles(user_id) WHERE user_id IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS emergency_contacts (
+  id bigserial PRIMARY KEY,
+  user_id text NOT NULL,
+  name text NOT NULL,
+  phone text NOT NULL,
+  relationship text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS emergency_contacts_user_created_idx ON emergency_contacts(user_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS locations (
   id bigserial PRIMARY KEY,
   name text NOT NULL,
