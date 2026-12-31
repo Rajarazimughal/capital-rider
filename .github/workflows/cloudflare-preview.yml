@@ -53,9 +53,6 @@ jobs:
             exit 1
           fi
 
-      - name: Ensure isolated Development photo bucket exists
-        run: npx --yes wrangler@4.136.3 r2 bucket create capital-rider-dev-uploads --config wrangler.preview.toml || true
-
       - name: Set Development database secret on isolated Preview Worker
         run: npx --yes wrangler@4.136.3 secret put DATABASE_URL --config wrangler.preview.toml <<< "$DEV_DATABASE_URL"
 
