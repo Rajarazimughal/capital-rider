@@ -34,7 +34,14 @@ app.use("/app-api/*", async (c, next) => {
         name: typeof claims.name === "string" ? claims.name : undefined,
         image: typeof claims.picture === "string" ? claims.picture : undefined,
       });
-    } catch { /* invalid/expired JWT stays unauthenticated */ }
+    } catch (error) {
+      const failure = error as { name?: unknown; code?: unknown };
+      // Safe auth diagnostics: never log the bearer token or user details.
+      console.warn("[auth] JWT verification failed", {
+        name: typeof failure?.name === "string" ? failure.name : "UnknownError",
+        code: typeof failure?.code === "string" ? failure.code : "unknown",
+      });
+    }
   }
   await next();
 });
