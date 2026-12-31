@@ -125,3 +125,10 @@
 .driver-registration-card button:not([data-slot="button"][class*="bg-inset"]) {
   box-shadow: 0 3px 10px rgb(21 128 61 / .12);
 }
+
+/* Capital Rider global overlay stacking. */
+body:has([data-slot="dropdown-menu-content"]) [data-slot="nav-mobile"],
+body:has([data-slot="dropdown-menu-content"]) nav[aria-label="Driver navigation"],
+body:has([data-cr-map-overlay]) [data-slot="nav-mobile"],
+body:has([data-cr-map-overlay]) nav[aria-label="Driver navigation"] { display:none !important; }
+[data-slot="dropdown-menu-content"] { background:#fff !important; opacity:1 !important; }
