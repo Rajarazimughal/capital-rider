@@ -1,6 +1,6 @@
 name: Capital Rider Cloudflare Development Preview
 
-on:
+"on":
   push:
     branches:
       - dev-schema-2026-12-31
