@@ -20,7 +20,7 @@ app.use("/app-api/*", async (c, next) => {
   if (token) {
     try {
       const baseUrl = c.env.NEON_AUTH_BASE_URL || DEV_AUTH_BASE_URL;
-      const jwksUrl = c.env.NEON_AUTH_JWKS_URL || baseUrl.replace(/\\/$/, "") + "/.well-known/jwks.json";
+      const jwksUrl = c.env.NEON_AUTH_JWKS_URL || baseUrl.replace(/\/$/, "") + "/.well-known/jwks.json";
       if (!remoteJwks || remoteJwksUrl !== jwksUrl) {
         remoteJwks = createRemoteJWKSet(new URL(jwksUrl));
         remoteJwksUrl = jwksUrl;
