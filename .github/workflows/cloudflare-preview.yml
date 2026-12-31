@@ -1,0 +1,83 @@
+name: Capital Rider Cloudflare Development Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  preview:
+    name: Build and deploy isolated Development Preview
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DEV_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL }}
+      VITE_NEON_AUTH_URL: https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth
+    steps:
+      - name: Checkout Development branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev-schema-2026-12-31
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build Preview assets
+        run: npm run build
+
+      - name: Check required deployment secrets
+        shell: bash
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DEV_DATABASE_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Add the three secrets in GitHub Settings > Secrets and variables > Actions, then run this workflow again."
+            exit 1
+          fi
+
+      - name: Set Development database secret on Preview only
+        shell: bash
+        run: |
+          printf '%s' "$DEV_DATABASE_URL" | npx --yes wrangler@4.136.3 preview secret put DATABASE_URL --name capital-rider-dev
+
+      - name: Deploy Cloudflare Worker Preview (never production)
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.136.3"
+          command: preview --name capital-rider-dev
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Preview URL in job summary
+        if: success()
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.preview-deployment-url }}
+        run: |
+          {
+            echo "## Capital Rider Development Preview"
+            echo ""
+            echo "Preview URL: $PREVIEW_URL"
+            echo ""
+            echo "Immutable deployment URL: $DEPLOYMENT_URL"
+            echo ""
+            echo "This is a Cloudflare Worker Preview, not a Production deployment."
+          } >> "$GITHUB_STEP_SUMMARY"
