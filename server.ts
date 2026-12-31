@@ -707,24 +707,17 @@ app.post("/app-api/files", async (c) => {
  if(!body.byteLength)return c.json({error:"The photo file is empty. Please take the photo again."},400);
  if(body.byteLength>10*1024*1024)return c.json({error:"Photo is too large. Maximum size is 10 MB."},413);
  const key=crypto.randomUUID();
- await c.env.BUCKET.put("files/"+key,body,{httpMetadata:{contentType}});
- try {
-  const sql=neon(c.env.DATABASE_URL);
-  await sql`INSERT INTO files(key,owner_id,content_type) VALUES(${key},${user.id},${contentType})`;
- } catch(error) {
-  await c.env.BUCKET.delete("files/"+key);
-  throw error;
- }
+ const sql=neon(c.env.DATABASE_URL);
+ await sql`INSERT INTO files(key,owner_id,content_type,data) VALUES(${key},${user.id},${contentType},${new Uint8Array(body)})`;
  return c.json({key},201);
 });
 app.get("/app-api/files/:key", async (c) => {
  const user=auth(c).user(); if(!user) return c.json({error:"Sign in required"},401);
  const sql=neon(c.env.DATABASE_URL), key=c.req.param("key");
  const adminFileAccess=await isAdminConsole(c);
- const [file]=await sql`SELECT * FROM files WHERE key=${key} AND (owner_id=${user.id} OR (${adminFileAccess}) OR EXISTS (SELECT 1 FROM drivers d WHERE d.photo=files.key AND d.approval_status='approved'))`;
- if(!file) return c.json({error:"Not found"},404);
- const object=await c.env.BUCKET.get("files/"+key); if(!object) return c.json({error:"Not found"},404);
- return new Response(object.body,{headers:{"Content-Type":file.content_type,"X-Content-Type-Options":"nosniff","Content-Disposition":`inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,"Cache-Control":"private, max-age=300"}});
+ const [file]=await sql`SELECT content_type,data FROM files WHERE key=${key} AND (owner_id=${user.id} OR (${adminFileAccess}) OR EXISTS (SELECT 1 FROM drivers d WHERE d.photo=files.key AND d.approval_status='approved'))`;
+ if(!file)return c.json({error:"Not found"},404);
+ return new Response(file.data,{headers:{"Content-Type":file.content_type,"X-Content-Type-Options":"nosniff","Cache-Control":"private, max-age=300"}});
 });
 app.get("/app-api/courier-orders",async(c)=>{
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
