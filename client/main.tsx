@@ -34,13 +34,33 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return nativeFetch(input, { ...init, headers });
 };
 
+class AppErrorBoundary extends React.Component<{children: React.ReactNode},{error: Error | null}> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("Capital Rider render failure:", error, info.componentStack);
+  }
+  render() {
+    if (this.state.error) {
+      return <main style={{minHeight:"100vh",padding:"24px",fontFamily:"system-ui,sans-serif",color:"#172033",background:"#fff"}}>
+        <h1 style={{fontSize:"22px",fontWeight:700}}>Capital Rider could not load</h1>
+        <p style={{marginTop:"12px"}}>A screen error occurred. Please refresh the page. If it continues, share this error with support:</p>
+        <pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:"12px",padding:"12px",background:"#f1f5f9",borderRadius:"8px"}}>{this.state.error.message}</pre>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
+
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root was not found.");
 
 createRoot(rootElement).render(
   <QueryClientProvider client={queryClient}>
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
+    <AppErrorBoundary>
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    </AppErrorBoundary>
   </QueryClientProvider>,
 );
