@@ -3,41 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "typecheck": "tsc --noEmit"
-  },
+  "scripts": {"dev":"vite --host 0.0.0.0","build":"vite build","typecheck":"tsc --noEmit"},
   "dependencies": {
-    "@neondatabase/serverless": "1.1.0",
-    "@radix-ui/react-checkbox": "latest",
-    "@radix-ui/react-dialog": "latest",
-    "@radix-ui/react-dropdown-menu": "latest",
-    "@radix-ui/react-label": "latest",
-    "@radix-ui/react-radio-group": "latest",
-    "@radix-ui/react-select": "latest",
-    "@radix-ui/react-slot": "latest",
-    "@radix-ui/react-switch": "latest",
-    "@tanstack/react-query": "5.102.3",
-    "class-variance-authority": "latest",
-    "clsx": "latest",
-    "hono": "4.12.30",
-    "lucide-react": "latest",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2",
-    "sonner": "latest",
-    "tailwind-merge": "latest",
-    "vaul": "latest"
+    "@neon/auth":"latest","@neondatabase/serverless":"1.1.0",
+    "@radix-ui/react-checkbox":"latest","@radix-ui/react-dialog":"latest","@radix-ui/react-dropdown-menu":"latest","@radix-ui/react-label":"latest","@radix-ui/react-radio-group":"latest","@radix-ui/react-select":"latest","@radix-ui/react-slot":"latest","@radix-ui/react-switch":"latest","@tanstack/react-query":"5.102.3",
+    "class-variance-authority":"latest","clsx":"latest","hono":"4.12.30","jose":"^6.1.0","lucide-react":"latest","react":"19.2.8","react-dom":"19.2.8","react-router-dom":"7.18.2","sonner":"latest","tailwind-merge":"latest","vaul":"latest"
   },
-  "devDependencies": {
-    "@tailwindcss/vite": "latest",
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@vitejs/plugin-react": "latest",
-    "tailwindcss": "latest",
-    "typescript": "latest",
-    "vite": "latest"
-  }
+  "devDependencies":{"@tailwindcss/vite":"latest","@types/node":"latest","@types/react":"latest","@types/react-dom":"latest","@vitejs/plugin-react":"latest","tailwindcss":"latest","typescript":"latest","vite":"latest"}
 }
