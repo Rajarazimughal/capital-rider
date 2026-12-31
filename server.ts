@@ -35,14 +35,15 @@ app.use("/app-api/*", async (c, next) => {
         image: typeof claims.picture === "string" ? claims.picture : undefined,
       });
     } catch (error) {
-      const failure = error as { name?: unknown; code?: unknown };
+      const failure = error as { name?: unknown; code?: unknown; claim?: unknown };
       const diagnosticName = typeof failure?.name === "string" ? failure.name : "UnknownError";
       const diagnosticCode = typeof failure?.code === "string" ? failure.code : "unknown";
+      const diagnosticClaim = typeof failure?.claim === "string" ? failure.claim : "unknown";
       // Development-only diagnostic; never expose or log bearer tokens or user details.
       if ((c.env as Env & { ENVIRONMENT?: string }).ENVIRONMENT === "development-preview") {
-        c.header("X-Auth-Debug", diagnosticName + ":" + diagnosticCode);
+        c.header("X-Auth-Debug", diagnosticName + ":" + diagnosticCode + ":" + diagnosticClaim);
       }
-      console.warn("[auth] JWT verification failed", { name: diagnosticName, code: diagnosticCode });
+      console.warn("[auth] JWT verification failed", { name: diagnosticName, code: diagnosticCode, claim: diagnosticClaim });
     }
   }
   await next();
