@@ -18,7 +18,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       DEV_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL }}
-      VITE_NEON_AUTH_URL: https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth    steps:
+    steps:
       - name: Checkout Development branch
         uses: actions/checkout@v4
         with:
@@ -53,33 +53,28 @@ jobs:
             exit 1
           fi
 
-      - name: Set Development database secret on Preview only
-        shell: bash
-        run: |
-          printf '%s' "$DEV_DATABASE_URL" | npx --yes wrangler@4.136.3 preview secret put DATABASE_URL --name capital-rider-dev
+      - name: Set Development database secret on isolated Preview Worker
+        run: npx --yes wrangler@4.136.3 secret put DATABASE_URL --config wrangler.preview.toml <<< "$DEV_DATABASE_URL"
 
-      - name: Deploy Cloudflare Worker Preview (never production)
+      - name: Deploy isolated Development Preview Worker
         id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.136.3"
-          command: preview --name capital-rider-dev
+          command: deploy --config wrangler.preview.toml
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish Preview URL in job summary
         if: success()
         env:
-          PREVIEW_URL: ${{ steps.deploy.outputs.preview-url }}
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.preview-deployment-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
           {
             echo "## Capital Rider Development Preview"
             echo ""
-            echo "Preview URL: $PREVIEW_URL"
+            echo "Preview URL: $DEPLOYMENT_URL"
             echo ""
-            echo "Immutable deployment URL: $DEPLOYMENT_URL"
-            echo ""
-            echo "This is a Cloudflare Worker Preview, not a Production deployment."
+            echo "This is the isolated capital-rider-dev Worker, not Production."
           } >> "$GITHUB_STEP_SUMMARY"
