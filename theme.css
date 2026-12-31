@@ -78,3 +78,50 @@
 /* Driver availability switch: green while online, red while offline. */
 .driver-availability-switch[data-state="checked"] { background-color: #16a34a !important; border-color: #15803d !important; }
 .driver-availability-switch[data-state="unchecked"] { background-color: #dc2626 !important; border-color: #b91c1c !important; }
+
+
+/* Capital Rider driver registration: restore the fresh green-and-white identity. */
+.driver-registration {
+  --driver-green: #15803d;
+  --driver-green-dark: #166534;
+  --driver-green-soft: #ecfdf5;
+}
+.driver-registration > [data-slot="card"].driver-registration-card {
+  border-color: #bbf7d0;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fdf8 100%);
+  box-shadow: 0 10px 28px rgb(21 128 61 / 0.08);
+}
+.driver-registration-card h2 {
+  color: #166534;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  padding: .75rem .85rem;
+  border-radius: .85rem;
+  background: linear-gradient(100deg, #dcfce7, #f0fdf4 72%, #ffffff);
+  border: 1px solid #bbf7d0;
+}
+.driver-registration-card label:not([class]) { color: #14532d; font-weight: 650; }
+.driver-registration-card input:not([type="file"]) {
+  border-color: #bbf7d0;
+  background: #ffffff;
+  border-radius: .75rem;
+  min-height: 2.9rem;
+}
+.driver-registration-card input:focus {
+  outline: 2px solid rgb(22 163 74 / .22);
+  border-color: #16a34a;
+}
+.driver-registration-card [data-slot="select-trigger"] {
+  border-color: #bbf7d0;
+  background: #ffffff;
+  border-radius: .75rem;
+  min-height: 2.9rem;
+}
+.driver-registration-card .h-2.overflow-hidden { background: #dcfce7; }
+.driver-registration-card .h-2.overflow-hidden > div { background: linear-gradient(90deg, #15803d, #4ade80); }
+.driver-registration-card [role="alert"] { border-radius: .7rem; }
+.driver-registration-card .border-t { border-color: #bbf7d0; }
+.driver-registration-card button:not([data-slot="button"][class*="bg-inset"]) {
+  box-shadow: 0 3px 10px rgb(21 128 61 / .12);
+}
