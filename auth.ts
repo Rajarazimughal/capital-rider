@@ -4,11 +4,14 @@ export interface AppUser {
   emailVerified: boolean;
   name?: string;
   avatarUrl?: string;
+  phone?: string;
 }
 
 export interface AuthClient {
   user(): AppUser | null;
 }
+
+export interface SessionState { user: AppUser | null; canSignIn: boolean; }
 
 type AuthContext = {
   get(key: "user"): unknown;
@@ -28,38 +31,29 @@ export function auth(c: AuthContext): AuthClient {
   };
 }
 export const session = {
-  async get() {
+  async get(): Promise<AppUser | null> {
     try {
-      const raw = localStorage.getItem("cr-user");
-      return raw ? JSON.parse(raw) : null;
+      const response = await fetch("/app-api/auth/session", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data?.user ?? null;
     } catch {
       return null;
     }
   },
-  async state() {
+  async state(): Promise<SessionState> {
     const user = await session.get();
     return { user, canSignIn: true };
   },
 };
 
 export function signIn(returnTo?: string): void {
-  const name = prompt("اپنا نام لکھیں") || "مہمان";
-  const user = {
-    id: "guest",
-    email: "guest@capitalrider.pk",
-    emailVerified: true,
-    name,
-    role: "user",
-  };
-  localStorage.setItem("cr-user", JSON.stringify(user));
-  if (returnTo) {
-    location.href = returnTo;
-  } else {
-    location.reload();
-  }
+  const target = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  location.href = "/login?returnTo=" + encodeURIComponent(target);
 }
 
-export function signOut(): void {
-  localStorage.removeItem("cr-user");
-  location.reload();
+export async function signOut(): Promise<void> {
+  try { await fetch("/app-api/auth/sign-out", { method: "POST", credentials: "same-origin" }); } finally {
+    location.href = "/login";
+  }
 }
