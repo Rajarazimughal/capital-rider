@@ -39,11 +39,20 @@ app.use("/app-api/*", async (c, next) => {
       const diagnosticName = typeof failure?.name === "string" ? failure.name : "UnknownError";
       const diagnosticCode = typeof failure?.code === "string" ? failure.code : "unknown";
       const diagnosticClaim = typeof failure?.claim === "string" ? failure.claim : "unknown";
+      let tokenIssuer = "unavailable";
+      try {
+        const payloadPart = token.split(".")[1];
+        if (payloadPart) {
+          const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+          const payload = JSON.parse(atob(normalized + "=".repeat((4 - normalized.length % 4) % 4))) as { iss?: unknown };
+          if (typeof payload.iss === "string") tokenIssuer = payload.iss;
+        }
+      } catch { /* keep diagnostic issuer unavailable */ }
       // Development-only diagnostic; never expose or log bearer tokens or user details.
       if ((c.env as Env & { ENVIRONMENT?: string }).ENVIRONMENT === "development-preview") {
-        c.header("X-Auth-Debug", diagnosticName + ":" + diagnosticCode + ":" + diagnosticClaim);
+        c.header("X-Auth-Debug", diagnosticName + ":" + diagnosticCode + ":" + diagnosticClaim + ":token_iss=" + encodeURIComponent(tokenIssuer));
       }
-      console.warn("[auth] JWT verification failed", { name: diagnosticName, code: diagnosticCode, claim: diagnosticClaim });
+      console.warn("[auth] JWT verification failed", { name: diagnosticName, code: diagnosticCode, claim: diagnosticClaim, tokenIssuer });
     }
   }
   await next();
