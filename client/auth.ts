@@ -12,8 +12,16 @@ export const session = {
   async state(){const user=await session.get();return {user,canSignIn:true};}
 };
 export async function signOut():Promise<void>{try{await authClient.signOut({});}finally{window.location.href="/login";}}
-let cachedToken:string|null=null,cachedUntil=0;
 export async function getApiBearerToken():Promise<string|null>{
- if(cachedToken&&Date.now()<cachedUntil)return cachedToken;
- try{const result=await authClient.token({query:{}});const token=result.data?.token;if(result.error||!token)return null;const payload=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));cachedToken=token;cachedUntil=Math.max(Date.now()+5000,Number(payload.exp||0)*1000-60000);return cachedToken;}catch{cachedToken=null;cachedUntil=0;return null;}
+ try {
+  const result=await authClient.token({query:{}});
+  const token=result.data?.token;
+  if(result.error||!token)return null;
+  const part=token.split(".")[1];
+  if(!part)return null;
+  const normalized=part.replace(/-/g,"+").replace(/_/g,"/");
+  const payload=JSON.parse(atob(normalized+"=".repeat((4-normalized.length%4)%4)));
+  if(typeof payload.exp!=="number"||payload.exp*1000<=Date.now()+15000)return null;
+  return token;
+ } catch { return null; }
 }
