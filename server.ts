@@ -475,15 +475,17 @@ app.post("/app-api/rides/:id/fare-received",async(c)=>{
  const [driver]=await sql`SELECT d.id FROM drivers d JOIN driver_applications da ON da.phone=d.phone WHERE da.applicant_user_id=${user.id} AND da.status='approved' AND d.approval_status='approved' ORDER BY d.id DESC LIMIT 1`;if(!driver)return c.json({error:"Approved driver profile not found."},403);
  const [row]=await sql`UPDATE rides SET payment_status='received' WHERE id=${id}::bigint AND driver_id=${String(driver.id)}::bigint AND status='completed' AND payment_status='pending' RETURNING id::text AS id,payment_status AS "paymentStatus",fare,commission_percent_snapshot AS "commissionPercentSnapshot"`;
  if(!row)return c.json({error:"Payment is not pending for this ride."},409);
- const commission=Math.round((Number(row.fare)*Number(row.commissionPercentSnapshot??0)/100)*100)/100;
+ const [commissionPolicy]=await sql`SELECT commission_percent_override AS "commissionPercentOverride" FROM drivers WHERE id=${String(driver.id)}::bigint`;
+ const effectivePercent=commissionPolicy?.commissionPercentOverride==null?Number(row.commissionPercentSnapshot??0):Number(commissionPolicy.commissionPercentOverride);
+ const commission=Math.round((Number(row.fare)*effectivePercent/100)*100)/100;
  if(commission>0){
-  const [ledger]=await sql`INSERT INTO driver_wallet_transactions(driver_id,type,amount,status,method,ride_id,note) VALUES(${driver.id},'commission',${commission},'completed','Wallet',${id}::bigint,'Commission ${Number(row.commissionPercentSnapshot)}% on paid ride #${id}') ON CONFLICT DO NOTHING RETURNING id`;
+  const [ledger]=await sql`INSERT INTO driver_wallet_transactions(driver_id,type,amount,status,method,ride_id,note) VALUES(${driver.id},'commission',${commission},'completed','Wallet',${id}::bigint,'Commission ${effectivePercent}% on paid ride #${id}') ON CONFLICT DO NOTHING RETURNING id`;
   if(ledger){
    await sql`INSERT INTO driver_wallets(driver_id) VALUES(${driver.id}) ON CONFLICT(driver_id) DO NOTHING`;
    await sql`UPDATE driver_wallets SET commission_due=commission_due+GREATEST(0,${commission}-balance),balance=GREATEST(0,balance-${commission}),updated_at=NOW() WHERE driver_id=${driver.id}`;
   }
  }
- return c.json({...row,commissionCharged:commission,commissionDue:commission>0});
+ return c.json({...row,commissionPercentApplied:effectivePercent,commissionCharged:commission,commissionDue:commission>0});
 });
 app.post("/app-api/rides/:id/payment-issue",async(c)=>{
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);const b=await c.req.json(),reason=String(b.reason??"").trim();if(!reason)return c.json({error:"A payment issue reason is required."},400);
@@ -640,7 +642,7 @@ app.get("/app-api/admin/me",async(c)=>c.json({isAdmin:await isAdminUser(c)}));
 app.get("/app-api/admin/drivers",async(c)=>{
  if(!(await isAdminConsole(c)))return c.json({error:"Admin access only. Enter your Admin PIN."},403);
  const sql=neon(c.env.DATABASE_URL);
- return c.json(await sql`SELECT id::text AS id,name,phone,car_type AS "carType",car_model AS "carModel",car_number AS "carNumber",approval_status AS "approvalStatus",availability FROM drivers ORDER BY CASE WHEN approval_status='approved' THEN 0 ELSE 1 END,id DESC`);
+ return c.json(await sql`SELECT id::text AS id,name,phone,car_type AS "carType",car_model AS "carModel",car_number AS "carNumber",approval_status AS "approvalStatus",availability,commission_percent_override AS "commissionPercentOverride" FROM drivers ORDER BY CASE WHEN approval_status='approved' THEN 0 ELSE 1 END,id DESC`);
 });
 app.patch("/app-api/admin/drivers/:id/status",async(c)=>{
  if(!(await isAdminConsole(c)))return c.json({error:"Admin access only. Enter your Admin PIN."},403);
