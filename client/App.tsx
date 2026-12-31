@@ -5,7 +5,7 @@ import {Menu,Car,ClipboardList,Wallet,UserRound,Home,Bell,Star,ShieldCheck,Setti
 import {Nav} from "./components/Nav";
 import {Toaster} from "./components/Toast";
 import {useAccount} from "./components/ProfileMenu";
-import {session} from "../auth";
+import {session} from "./auth";
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from "./components/DropdownMenu";
 import Bookings from "./pages/Bookings";
 import Me from "./pages/Me";
