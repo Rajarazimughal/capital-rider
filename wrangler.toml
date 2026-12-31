@@ -12,3 +12,9 @@ run_worker_first = ["/app-api/*", "/service-worker.js"]
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "capital-rider-uploads"
+
+# Worker Previews use isolated configuration. No production R2 bucket is bound here.
+[previews.vars]
+ENVIRONMENT = "development-preview"
+NEON_AUTH_BASE_URL = "https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth"
+NEON_AUTH_JWKS_URL = "https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth/.well-known/jwks.json"
