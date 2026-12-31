@@ -24,14 +24,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Prepare page imports
-        run: |
-          if [ -d client/page ] && [ ! -d client/pages ]; then
-            mv client/page client/pages
-          fi
-          test -f client/pages/Passenger.tsx
-          test -f client/pages/Bookings.tsx
-
       - name: Type check
         run: npm run typecheck
 
