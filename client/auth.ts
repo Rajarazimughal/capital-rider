@@ -1,6 +1,9 @@
 import { createAuthClient } from "@neon/auth";
+import { BetterAuthReactAdapter } from "@neon/auth/react/adapters";
 const DEV_NEON_AUTH_URL = "https://ep-curly-voice-br4gvwxp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth";
-export const authClient = createAuthClient(import.meta.env.VITE_NEON_AUTH_URL || DEV_NEON_AUTH_URL);
+export const authClient = createAuthClient(import.meta.env.VITE_NEON_AUTH_URL || DEV_NEON_AUTH_URL, {
+  adapter: BetterAuthReactAdapter(),
+});
 export interface AppUser { id:string; email:string; emailVerified:boolean; name?:string; image?:string; }
 export const session = {
   async get():Promise<AppUser|null> {
