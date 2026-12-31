@@ -1,5 +1,5 @@
 
-import React,{useEffect,useState} from "react";
+import React,{Suspense,lazy,useEffect,useState} from "react";
 import {BrowserRouter,Route as RouterRoute,Routes as RouterRoutes,Navigate,useLocation,useNavigate,Link} from "react-router-dom";
 import {Menu,Car,ClipboardList,Wallet,UserRound,Home,Bell,Star,ShieldCheck,Settings,MapPinned,Package} from "lucide-react";
 import {Nav} from "./components/Nav";
@@ -7,14 +7,22 @@ import {Toaster} from "./components/Toast";
 import {useAccount} from "./components/ProfileMenu";
 import {session} from "../auth";
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from "./components/DropdownMenu";
-import Bookings from "./pages/Bookings";
-import Me from "./pages/Me";
-import Register from "./pages/Register";
-import Admin from "./pages/Admin";
-import Passenger from "./pages/Passenger";
-import CourierPage from "./pages/Courier";
-import FindingDriver from "./pages/FindingDriver";
-import {NotificationsPage,SafetyPage,SettingsPage,CityToCityPage,PerformancePage,WalletPage,RideHistoryPage,HelpPage,MessagesPage} from "./pages/MorePages";
+const Bookings=lazy(()=>import("./pages/Bookings"));
+const Me=lazy(()=>import("./pages/Me"));
+const Register=lazy(()=>import("./pages/Register"));
+const Admin=lazy(()=>import("./pages/Admin"));
+const Passenger=lazy(()=>import("./pages/Passenger"));
+const CourierPage=lazy(()=>import("./pages/Courier"));
+const FindingDriver=lazy(()=>import("./pages/FindingDriver"));
+const NotificationsPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.NotificationsPage})));
+const SafetyPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.SafetyPage})));
+const SettingsPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.SettingsPage})));
+const CityToCityPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.CityToCityPage})));
+const PerformancePage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.PerformancePage})));
+const WalletPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.WalletPage})));
+const RideHistoryPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.RideHistoryPage})));
+const HelpPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.HelpPage})));
+const MessagesPage=lazy(()=>import("./pages/MorePages").then(m=>({default:m.MessagesPage})));
 import {Card} from "./components/Card";
 import {Media} from "./components/Media";
 import {PageHeader} from "./components/PageHeader";
@@ -44,7 +52,7 @@ function Shell(){
  return <>{!searchingPassenger&&!driverRideLock&&<><header className="sticky top-0 z-[60] flex items-center gap-3 border-b border-border-weak bg-background/95 px-4 py-2 backdrop-blur"><DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Open menu" className="rounded-lg p-2 hover:bg-inset"><Menu className="size-6"/></button></DropdownMenuTrigger><DropdownMenuContent align="start" className="min-w-56"><DropdownMenuLabel>Current mode: {mode==="passenger"?"Passenger":"Driver"}</DropdownMenuLabel><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>switchMode(mode==="passenger"?"driver":"passenger")}>{mode==="passenger"?"Switch to Driver Mode":"Switch to Passenger Mode"}</DropdownMenuItem>{mode==="driver"&&application?.status==="approved"&&<><DropdownMenuItem onSelect={()=>navigate("/driver/preferences")}>Service Preferences</DropdownMenuItem>{serviceFlags.courier&&<DropdownMenuItem onSelect={()=>navigate("/driver/courier")}>Courier Requests</DropdownMenuItem>}<DropdownMenuItem onSelect={()=>navigate("/register")}>View Driver Registration</DropdownMenuItem></> }<DropdownMenuSeparator/>{adminAllowed&&<DropdownMenuItem onSelect={()=>navigate("/private-admin-portal-6e9b3c7a4d2f81b6")}>Admin Portal</DropdownMenuItem>}<DropdownMenuItem onSelect={()=>navigate("/profile")}>Profile</DropdownMenuItem><DropdownMenuItem onSelect={()=>navigate("/notifications")}>Notifications</DropdownMenuItem><DropdownMenuItem onSelect={()=>navigate("/messages")}>Messages</DropdownMenuItem>{mode==="driver"&&<DropdownMenuItem onSelect={()=>navigate("/earnings")}>Earnings</DropdownMenuItem>}{serviceFlags.city_to_city&&<DropdownMenuItem onSelect={()=>navigate("/city-to-city")}>City to City</DropdownMenuItem>}<DropdownMenuItem onSelect={()=>navigate("/safety")}>Safety</DropdownMenuItem><DropdownMenuItem onSelect={()=>navigate("/settings")}>Settings</DropdownMenuItem><DropdownMenuItem onSelect={()=>navigate("/help")}>Help & Support</DropdownMenuItem></DropdownMenuContent></DropdownMenu>{driverHome?<><div className="flex flex-1 justify-center"><div className="flex items-center gap-3 rounded-full border px-4 py-2 transition-colors" style={{backgroundColor:activeDriver&&activeDriver.availability!=="offline"?"rgba(22,163,74,.10)":"rgba(220,38,38,.10)",borderColor:activeDriver&&activeDriver.availability!=="offline"?"#16a34a":"#dc2626"}}><span className="min-w-14 text-center text-sm font-bold" style={{color:activeDriver&&activeDriver.availability!=="offline"?"#15803d":"#dc2626"}}>{activeDriver&&activeDriver.availability!=="offline"?"Online":"Offline"}</span><Switch className="driver-availability-switch" checked={!!activeDriver&&activeDriver.availability!=="offline"} disabled={!activeDriver} onCheckedChange={on=>{if(activeDriver)void updateDriver(activeDriver.id,{availability:on?"available":"offline"});}}/></div></div><button aria-label="Settings" onClick={()=>navigate("/settings")} className="rounded-lg p-2 hover:bg-inset"><Settings className="size-6"/></button></>:<><Link to="/" className="font-semibold">Capital Rider</Link><span className="ml-auto text-xs text-secondary">{mode==="passenger"?"Passenger Mode":"Driver Mode"}</span></>}</header>
  {mode==="driver"&&driverReady?<nav aria-label="Driver navigation" className="fixed inset-x-0 bottom-0 z-[80] grid grid-cols-4 border-t border-border bg-background/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-4px_18px_rgba(0,0,0,.08)] backdrop-blur">{navItems.map(item=><Link key={item.href} to={item.href} aria-current={location.pathname===item.href?"page":undefined} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold "+(location.pathname===item.href?"text-primary":"text-secondary")}><span className="[&>svg]:size-5">{item.icon}</span><span>{item.label}</span></Link>)}</nav>:mode==="passenger"?<Nav layout="top" items={navItems}/>:null}</>}
  <main className="mx-auto max-w-content space-y-4 px-4 pt-3 pb-24 md:pb-8">{activeDriverRide&&<div className="sticky top-0 z-[70] -mx-4 border-b bg-background px-4 py-3 text-center text-sm font-semibold">Your ride is active · Complete this ride to continue</div>}
- <RouterRoutes>
+ <Suspense fallback={<Card className="p-4 text-center">Loading Capital Rider…</Card>}><RouterRoutes>
   <RouterRoute path="/" element={mode==="passenger"?(serviceFlags.local_rides?<Passenger/>:<Card className="p-5 text-center"><h2 className="font-semibold">Local rides are temporarily unavailable</h2><p className="mt-1 text-sm text-secondary">Admin has paused local ride bookings. Please try again later.</p></Card>):<Navigate to={driverReady?"/driver":application?.status==="pending"?"/driver/pending":"/register"} replace/>}/>
   <RouterRoute path="/passenger/rides" element={<RideHistoryPage/>}/>
   <RouterRoute path="/courier" element={serviceFlags.courier?(mode==="passenger"?<CourierPage/>:<Navigate to="/driver/courier" replace/>):<Navigate to="/" replace/>}/>
@@ -69,7 +77,7 @@ function Shell(){
   <RouterRoute path="/admin-panel" element={<Navigate to="/private-admin-portal-6e9b3c7a4d2f81b6" replace/>}/>
   <RouterRoute path="/admin" element={<Navigate to="/private-admin-portal-6e9b3c7a4d2f81b6" replace/>}/>
   <RouterRoute path="*" element={<Navigate to="/" replace/>}/>
- </RouterRoutes>
+ </RouterRoutes></Suspense>
  </main><Toaster/></>;
 }
 function AdminGate(){const [allowed,setAllowed]=useState(false),[loaded,L]=useState(false);useEffect(()=>{fetch("/app-api/admin/me",{cache:"no-store"}).then(r=>r.ok?r.json():{isAdmin:false}).then(v=>setAllowed(v.isAdmin===true)).catch(()=>setAllowed(false)).finally(()=>L(true));},[]);if(!loaded)return <Card className="p-4">Checking admin access…</Card>;return allowed?<Admin/>:<Navigate to="/" replace/>;}
