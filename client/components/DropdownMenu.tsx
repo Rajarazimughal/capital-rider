@@ -344,8 +344,8 @@ export const DropdownMenuItem = forwardRef<
           onSelect?.(e.nativeEvent);
         }}
         className={cn(
-          "relative flex w-full cursor-pointer select-none items-center gap-3 rounded-md px-3 py-3 text-left text-sm outline-none transition-colors",
-          "[&>svg]:size-5 [&>svg]:shrink-0",
+          "relative flex min-h-14 w-full cursor-pointer select-none items-center gap-4 rounded-lg px-4 py-4 text-left text-base font-extrabold outline-none transition-colors",
+          "[&>svg]:size-6 [&>svg]:shrink-0",
           "active:bg-inset focus:bg-inset focus:text-primary",
           "disabled:pointer-events-none disabled:opacity-50",
           "data-[inset]:pl-10",
