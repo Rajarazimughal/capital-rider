@@ -650,14 +650,19 @@ app.get("/app-api/admin-console/status",async(c)=>{
 });
 app.post("/app-api/admin-console/setup",async(c)=>{
  if(!(await isAdminUser(c)))return c.json({error:"Admin identity verification failed."},403);
- const b=await c.req.json(),mobile=String(b.mobile??"").replace(/[^0-9]/g,""),pin=String(b.pin??""),confirm=String(b.confirmPin??"");
- if(!/^\d{6}$/.test(pin)||pin!==confirm)return c.json({error:"PIN must be six digits and both entries must match."},400);
- const sql=neon(c.env.DATABASE_URL),user=auth(c).user();
- const [profile]=await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${user.id} LIMIT 1`;
- if(!profile||String(profile.mobile??"").replace(/[^0-9]/g,"")!==mobile)return c.json({error:"Mobile number does not match your verified profile."},403);
- const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await hashAdminPin(pin,salt);
- await sql`INSERT INTO admin_console_credentials(id,mobile,pin_salt,pin_hash,updated_at) VALUES(1,${profile.mobile},${salt},${digest},NOW()) ON CONFLICT(id) DO UPDATE SET mobile=EXCLUDED.mobile,pin_salt=EXCLUDED.pin_salt,pin_hash=EXCLUDED.pin_hash,updated_at=NOW()`;
- return c.json({ok:true});
+ try {
+  const b=await c.req.json(),mobile=String(b.mobile??"").replace(/[^0-9]/g,""),pin=String(b.pin??""),confirm=String(b.confirmPin??"");
+  if(!/^\d{6}$/.test(pin)||pin!==confirm)return c.json({error:"PIN must be six digits and both entries must match."},400);
+  const sql=neon(c.env.DATABASE_URL),user=auth(c).user();
+  const [profile]=await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${user.id} LIMIT 1`;
+  if(!profile||String(profile.mobile??"").replace(/[^0-9]/g,"")!==mobile)return c.json({error:"Mobile number does not match your verified profile."},403);
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await hashAdminPin(pin,salt);
+  await sql`INSERT INTO admin_console_credentials(id,mobile,pin_salt,pin_hash,updated_at) VALUES(1,${profile.mobile},${salt},${digest},NOW()) ON CONFLICT(id) DO UPDATE SET mobile=EXCLUDED.mobile,pin_salt=EXCLUDED.pin_salt,pin_hash=EXCLUDED.pin_hash,updated_at=NOW()`;
+  return c.json({ok:true});
+ } catch(error) {
+  console.error("[admin-pin] setup failed", error instanceof Error ? error.message : "unknown error");
+  return c.json({error:"PIN save failed on the Development database. Please retry; if it repeats, the server diagnostic is now recorded."},500);
+ }
 });
 app.post("/app-api/admin-console/check",async(c)=>{if(!(await isAdminUser(c)))return c.json({error:"Verified Admin email sign-in required."},403);const b=await c.req.json(),mobile=String(b.mobile??"").replace(/[^0-9]/g,""),pin=String(b.pin??"");const sql=neon(c.env.DATABASE_URL),[profile]=await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${auth(c).user().id} LIMIT 1`;if(!profile||String(profile.mobile??"").replace(/[^0-9]/g,"")!==mobile||!(await isAdminConsole(c,pin)))return c.json({error:"Mobile number or PIN is incorrect."},403);return c.json({ok:true});});
 app.post("/app-api/admin-console/reset",async(c)=>{if(!(await isAdminUser(c)))return c.json({error:"PIN reset کے لیے تصدیق شدہ Admin email سے سائن اِن کریں۔"},403);const b=await c.req.json(),mobile=String(b.mobile??"").replace(/[^0-9]/g,""),pin=String(b.pin??""),confirm=String(b.confirmPin??"");if(!/^\d{6}$/.test(pin)||pin!==confirm)return c.json({error:"نیا PIN چھ ہندسوں کا ہو اور دونوں خانے ایک جیسے ہوں۔"},400);const sql=neon(c.env.DATABASE_URL),[profile]=await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${auth(c).user().id} LIMIT 1`,[credential]=await sql`SELECT mobile FROM admin_console_credentials WHERE id=1`;if(!profile||String(profile.mobile??"").replace(/[^0-9]/g,"")!==mobile||!credential||String(credential.mobile??"").replace(/[^0-9]/g,"")!==mobile)return c.json({error:"رجسٹرڈ موبائل نمبر میچ نہیں ہوا۔"},403);const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await hashAdminPin(pin,salt);await sql`UPDATE admin_console_credentials SET pin_salt=${salt},pin_hash=${digest},updated_at=NOW() WHERE id=1`;return c.json({ok:true});});
