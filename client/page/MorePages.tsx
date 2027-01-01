@@ -78,7 +78,7 @@ export function SettingsPage(){
   <div className="rounded-lg border p-3"><div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">Browser Notification Permission</span><Badge tone={permission==="granted"?"success":permission==="denied"?"error":"neutral"}>{permission}</Badge></div><Button className="mt-2 w-full" variant="secondary" onClick={()=>void enableNotifications()}>Enable Push Notifications</Button><p className="mt-2 text-xs text-secondary">{pushStatus}</p><p className="mt-2 text-xs text-secondary">After setup, this phone can receive alerts while the browser is in the background, subject to Android and browser battery settings.</p></div>
  </Hub>;
 }
-export function CityToCityPage({mode="passenger"}:{mode?:"passenger"|"driver"}){ return mode==="passenger"?<PassengerCityToCityFlow/>:<DriverCityToCityPage/>; }
+export function CityToCityPage({mode="passenger"}:{mode?:"passenger"|"driver"}){ return mode==="passenger"?<PassengerCityToCityFlow/>:<DriverCityToCityPage mode="driver"/>; }
 
 
 function PassengerCityToCityFlow(){
@@ -117,7 +117,7 @@ function PassengerCityToCityFlow(){
  </div>;
 }
 
-function DriverCityToCityPage(){
+function DriverCityToCityPage({mode="driver"}:{mode?:"passenger"|"driver"}){
  const [serviceOn,setServiceOn]=useState(true),[profile,setProfile]=useState<any>(null),[driverApp,setDriverApp]=useState<any>(null),[trips,setTrips]=useState<any[]>([]),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const [tab,setTab]=useState<"requests"|"orders">("requests"),[notify,setNotify]=useState(()=>localStorage.getItem("cr-city-notify")!=="off");
  const [from,SF]=useState(""),[to,ST]=useState(""),[when,SW]=useState(""),[passengers,SCount]=useState("1"),[offer,SO]=useState("100"),[shared,SS]=useState(false),[cash,SCash]=useState(true);
