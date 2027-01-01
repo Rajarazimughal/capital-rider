@@ -41,17 +41,17 @@ import {
  *  visitor of an optional-sign-in app, offered Sign in. */
 export type Account = { user: AppUser } | { user: null };
 
-let pending: Promise<SessionState> | null = null;
-
 /** The account shown by the menu, or null while the server session is loading.
- *  Every caller shares one session read. */
+ *  Read the current Neon Auth session on each mount so a previous signed-out
+ *  result cannot remain cached after the user signs in. */
 export function useAccount(): Account | null {
 	const [account, setAccount] = useState<Account | null>(null);
 	useEffect(() => {
 		let live = true;
-		pending ??= session.state().catch(() => ({ user: null, canSignIn: false }));
-		void pending.then(({ user, canSignIn }) => {
-			if (live) setAccount(user ? { user } : canSignIn ? { user: null } : { user: null });
+		void session.state().then(({ user }) => {
+			if (live) setAccount(user ? { user } : { user: null });
+		}).catch(() => {
+			if (live) setAccount({ user: null });
 		});
 		return () => {
 			live = false;
