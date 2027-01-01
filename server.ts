@@ -438,6 +438,7 @@ app.post("/app-api/rides/:id/tip",async(c)=>{
 });
 app.post("/app-api/rides/:id/cancel",async(c)=>{
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
+ const body=await c.req.json().catch(()=>({})),reason=String(body.reason??"").trim().slice(0,300);
  const sql=neon(c.env.DATABASE_URL),id=c.req.param("id");
  const [person]=await sql`SELECT id FROM passenger_profiles WHERE user_id=${user.id}`;
  const [driver]=await sql`SELECT d.id FROM drivers d JOIN driver_applications da ON da.phone=d.phone WHERE da.applicant_user_id=${user.id} AND da.status='approved' AND d.approval_status='approved' ORDER BY d.id DESC LIMIT 1`;
@@ -447,7 +448,7 @@ app.post("/app-api/rides/:id/cancel",async(c)=>{
  const driverOwns=driver&&String(ride.driverId)===String(driver.id);
  if(!passengerOwns&&!driverOwns)return c.json({error:"This ride does not belong to your account."},403);
  if(!["open","driver assigned"].includes(ride.status))return c.json({error:"Only a ride that has not started can be cancelled."},409);
- const [row]=await sql`UPDATE rides SET status='cancelled' WHERE id=${id}::bigint AND status IN ('open','driver assigned') RETURNING id::text AS id,status,driver_id AS "driverId"`;
+ const [row]=await sql`UPDATE rides SET status='cancelled',driver_message=CASE WHEN ${reason}='' THEN driver_message ELSE COALESCE(driver_message,'')||CASE WHEN COALESCE(driver_message,'')='' THEN '' ELSE ' · ' END||'Cancellation reason: '||${reason} END WHERE id=${id}::bigint AND status IN ('open','driver assigned') RETURNING id::text AS id,status,driver_id AS "driverId"`;
  if(!row)return c.json({error:"Ride could not be cancelled."},409);
  await sql`UPDATE ride_offers SET status='rejected',updated_at=NOW() WHERE ride_id=${id}::bigint AND status='pending'`;
  if(row.driverId)await sql`UPDATE drivers SET availability='available' WHERE id=${String(row.driverId)}::bigint AND NOT EXISTS(SELECT 1 FROM rides WHERE driver_id=${String(row.driverId)}::bigint AND id<>${id}::bigint AND status IN ('driver assigned','on trip'))`;
