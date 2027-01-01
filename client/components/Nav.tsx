@@ -173,7 +173,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 										key={item.href}
 										to={item.href}
 										aria-current={active ? "page" : undefined}
-										onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
+										onClick={() => { if (!active) haptic("selection"); }}
 										className={cn(
 											"px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap",
 											"transition-colors duration-150",
@@ -212,7 +212,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 										key={item.href}
 										to={item.href}
 										aria-current={active ? "page" : undefined}
-										onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
+										onClick={() => { if (!active) haptic("selection"); }}
 										className={cn(
 											"flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium",
 											"transition-colors duration-150",
@@ -269,7 +269,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 								key={item.href}
 								to={item.href}
 								aria-current={active ? "page" : undefined}
-								onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
+								onClick={() => { if (!active) haptic("selection"); }}
 								className={cn(
 									"flex flex-col items-center justify-center gap-0.5",
 									"rounded-full px-2 py-1.5",
