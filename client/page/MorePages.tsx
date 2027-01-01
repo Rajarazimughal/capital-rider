@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, ShieldCheck, Settings, MapPinned, Wallet, Star, ClipboardList, LifeBuoy, Clock, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -82,6 +82,7 @@ export function CityToCityPage(){
  const [tab,setTab]=useState<"requests"|"orders">("requests"),[notify,setNotify]=useState(()=>localStorage.getItem("cr-city-notify")!=="off");
  const [from,SF]=useState(""),[to,ST]=useState(""),[when,SW]=useState(""),[passengers,SCount]=useState("1"),[offer,SO]=useState(""),[shared,SS]=useState(false),[cash,SCash]=useState(true);
  const [offers,setOffers]=useState<Record<string,string>>({});
+ const seenRequestIds=useRef<string[]>([]),hasSeenRequests=useRef(false);
  const [verificationOpen,setVerificationOpen]=useState(false),[closeConfirm,setCloseConfirm]=useState(false),[step,setStep]=useState(0),[errors,setErrors]=useState<Record<string,string>>({});
  const [form,setForm]=useState<any>({name:"",dateOfBirth:"",cnicNumber:"",cnicFrontKey:"",cnicBackKey:"",vehiclePhotoKey:"",vehicleBrand:"",vehicleModel:"",vehicleColor:"",vehicleNumber:"",modelYear:"",vehicleDocumentKey:"",phone:"",city:"",profilePhotoKey:"",licenseNumber:"",licenseExpiry:"",licenseFrontKey:"",licenseBackKey:""});
  const patch=(key:string,value:any)=>setForm((v:any)=>({...v,[key]:value}));
@@ -90,8 +91,8 @@ export function CityToCityPage(){
   if(sr.ok){const v=await sr.json();setServiceOn(v.city_to_city!==false);}
   const cp=pr.ok?await pr.json():null,da=dr.ok?await dr.json():null;
   setProfile(cp);setDriverApp(da);
-  if(da||cp)setForm((v:any)=>({...v,name:cp?.name??da?.name??v.name,dateOfBirth:cp?.dateOfBirth??da?.dateOfBirth??v.dateOfBirth,cnicNumber:cp?.cnicNumber??da?.cnicNumber??v.cnicNumber,cnicFrontKey:cp?.cnicFrontKey??da?.cnicFrontKey??v.cnicFrontKey,cnicBackKey:cp?.cnicBackKey??da?.cnicBackKey??v.cnicBackKey,vehiclePhotoKey:cp?.vehiclePhotoKeys?.[0]??v.vehiclePhotoKey,vehicleBrand:cp?.vehicleBrand??v.vehicleBrand,vehicleModel:cp?.vehicleModel??v.vehicleModel,vehicleColor:cp?.vehicleColor??v.vehicleColor,vehicleNumber:cp?.vehicleNumber??v.vehicleNumber,modelYear:String(cp?.modelYear??v.modelYear),vehicleDocumentKey:cp?.vehicleDocumentKey??da?.vehicleDocumentKey??v.vehicleDocumentKey,phone:cp?.phone??da?.phone??v.phone,city:cp?.city??da?.city??v.city,profilePhotoKey:cp?.profilePhotoKey??da?.profilePhotoKey??v.profilePhotoKey,licenseNumber:cp?.licenseNumber??da?.licenseNumber??v.licenseNumber,licenseExpiry:String(cp?.licenseExpiry??da?.licenseExpiry??v.licenseExpiry??"").slice(0,10),licenseFrontKey:cp?.licenseFrontKey??da?.licenseFrontKey??v.licenseFrontKey,licenseBackKey:cp?.licenseBackKey??da?.licenseBackKey??v.licenseBackKey}));
-  if(tr.ok)setTrips(await tr.json());
+  if(da||cp)setForm((v:any)=>({...v,name:cp?.name??da?.name??v.name,dateOfBirth:cp?.dateOfBirth??da?.dateOfBirth??v.dateOfBirth,cnicNumber:cp?.cnicNumber??da?.cnicNumber??v.cnicNumber,cnicFrontKey:cp?.cnicFrontKey??da?.cnicFrontKey??v.cnicFrontKey,cnicBackKey:cp?.cnicBackKey??da?.cnicBackKey??v.cnicBackKey,vehiclePhotoKey:cp?.vehiclePhotoKeys?.[0]??v.vehiclePhotoKey,vehicleBrand:cp?.vehicleBrand??v.vehicleBrand,vehicleModel:cp?.vehicleModel??v.vehicleModel,vehicleColor:cp?.vehicleColor??v.vehicleColor,vehicleNumber:cp?.vehicleNumber??v.vehicleNumber,modelYear:String(cp?.modelYear??v.modelYear),vehicleDocumentKey:cp?.vehicleDocumentKey??v.vehicleDocumentKey,phone:cp?.phone??da?.phone??v.phone,city:cp?.city??da?.city??v.city,profilePhotoKey:cp?.profilePhotoKey??da?.profilePhotoKey??v.profilePhotoKey,licenseNumber:cp?.licenseNumber??da?.licenseNumber??v.licenseNumber,licenseExpiry:String(cp?.licenseExpiry??da?.licenseExpiry??v.licenseExpiry??"").slice(0,10),licenseFrontKey:cp?.licenseFrontKey??da?.licenseFrontKey??v.licenseFrontKey,licenseBackKey:cp?.licenseBackKey??da?.licenseBackKey??v.licenseBackKey}));
+  if(tr.ok){const rows=await tr.json();const ids=Array.isArray(rows)?rows.filter((t:any)=>!t.isMine&&t.status==="open").map((t:any)=>String(t.id)):[];if(hasSeenRequests.current&&localStorage.getItem("cr-city-notify")!=="off"&&"Notification" in window&&Notification.permission==="granted"){for(const id of ids.filter((v:string)=>!seenRequestIds.current.includes(v))){const t=rows.find((x:any)=>String(x.id)===id);new Notification("New City-to-City ride request",{body:(t?.pickupCity??"From")+" → "+(t?.dropoffCity??"To")+" · Rs. "+Number(t?.passengerOffer??0)});}}seenRequestIds.current=ids;hasSeenRequests.current=true;setTrips(Array.isArray(rows)?rows:[]);}
  }
  useEffect(()=>{void load();const timer=window.setInterval(()=>void load(),12000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{localStorage.setItem("cr-city-notify",notify?"on":"off");if(notify&&"Notification" in window&&Notification.permission==="default")void Notification.requestPermission();},[notify]);
