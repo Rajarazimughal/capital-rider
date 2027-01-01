@@ -10,6 +10,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/cn";
 import { ProfileMenu, useAccount } from "./ProfileMenu";
 import { haptic } from "./Haptic";
+import { signIn } from "../../auth";
 
 export interface NavItem {
 	href: string;
@@ -35,6 +36,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 	const account = useAccount();
 	const [mark, setMark] = useState<BrandMark | null>(null);
 	const [keyboardOpen, setKeyboardOpen] = useState(false);
+	const [showSignInPrompt, setShowSignInPrompt] = useState(false);
 
 	useEffect(() => {
 		const initialHeight = window.visualViewport?.height ?? window.innerHeight;
@@ -171,7 +173,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 										key={item.href}
 										to={item.href}
 										aria-current={active ? "page" : undefined}
-										onClick={() => !active && haptic("selection")}
+										onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
 										className={cn(
 											"px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap",
 											"transition-colors duration-150",
@@ -210,7 +212,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 										key={item.href}
 										to={item.href}
 										aria-current={active ? "page" : undefined}
-										onClick={() => !active && haptic("selection")}
+										onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
 										className={cn(
 											"flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium",
 											"transition-colors duration-150",
@@ -242,7 +244,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 					} as React.CSSProperties
 				}
 				className={cn(
-					"md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom,0px)_-_13px)] left-1/2 -translate-x-1/2 z-50",
+					"md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom,0px)_-_13px)] left-1/2 -translate-x-1/2 z-[100] pointer-events-auto",
 					keyboardOpen && "hidden",
 					"rounded-full bg-raised shadow-[var(--shadow-lg),0_4px_24px_0_rgb(0_0_0/0.12)]",
 					"flex items-center gap-1 p-1 max-w-[calc(100%-16px)]",
@@ -267,7 +269,7 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 								key={item.href}
 								to={item.href}
 								aria-current={active ? "page" : undefined}
-								onClick={() => !active && haptic("selection")}
+								onClick={(event) => { if ((item.href === "/passenger/rides" || item.href === "/driver/rides" || item.href === "/notifications") && account && !account.user) { event.preventDefault(); setShowSignInPrompt(true); return; } if (!active) haptic("selection"); }}
 								className={cn(
 									"flex flex-col items-center justify-center gap-0.5",
 									"rounded-full px-2 py-1.5",
@@ -292,6 +294,15 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 				</div>
 				{account && peeks && <ProfileMenu variant="tab" className="w-16 shrink-0" />}
 			</nav>
+			{showSignInPrompt && (
+				<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 px-5" role="dialog" aria-modal="true" aria-labelledby="nav-sign-in-title">
+					<div className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-2xl">
+						<p id="nav-sign-in-title" className="font-bold text-black">پہلے سائن ان کریں / Please sign in first</p>
+						<button type="button" onClick={() => signIn(pathname)} className="mt-4 w-full rounded-xl bg-green-600 px-4 py-3 font-bold text-white">Sign In / سائن اِن</button>
+						<button type="button" onClick={() => setShowSignInPrompt(false)} className="mt-2 w-full rounded-xl border px-4 py-2 font-semibold text-black">Cancel / منسوخ</button>
+					</div>
+				</div>
+			)}
 		</>
 	);
 }
