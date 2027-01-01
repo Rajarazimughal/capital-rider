@@ -2,6 +2,7 @@
 import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { getApiBearerToken } from "../auth";
 import { Button } from "./Button";
 
 export type UploadedFile = {
@@ -175,7 +176,15 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
         }
       };
       xhr.onerror = () => patch(id, { state: "error", xhr: undefined, error: "Upload failed: check your connection" });
-      xhr.send(file);
+      void getApiBearerToken().then((token) => {
+        if (!token) {
+          patch(id, { state: "error", xhr: undefined, error: "Sign in required. Please sign in again and retry this upload." });
+          return;
+        }
+        xhr.withCredentials = true;
+        xhr.setRequestHeader("Authorization", "Bearer " + token);
+        xhr.send(file);
+      }).catch(() => patch(id, { state: "error", xhr: undefined, error: "Sign in required. Please sign in again and retry this upload." }));
       return item;
     };
 
