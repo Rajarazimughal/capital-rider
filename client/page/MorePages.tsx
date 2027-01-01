@@ -147,7 +147,7 @@ export function CityToCityPage({mode="passenger"}:{mode?:"passenger"|"driver"}){
      <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">Ride type / قسم</span><div className="flex gap-1"><button type="button" onClick={()=>SS(false)} className={"rounded-full border px-3 py-1 text-xs "+(!shared?"border-green-600 bg-green-50":"border-gray-200")}>Private</button><button type="button" onClick={()=>SS(true)} className={"rounded-full border px-3 py-1 text-xs "+(shared?"border-green-600 bg-green-50":"border-gray-200")}>Shared</button></div></div>
      <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">Payment / ادائیگی</span><div className="flex gap-1"><button type="button" onClick={()=>SCash(true)} className={"rounded-full border px-3 py-1 text-xs "+(cash?"border-green-600 bg-green-50":"border-gray-200")}>Cash</button><button type="button" onClick={()=>SCash(false)} className={"rounded-full border px-3 py-1 text-xs "+(!cash?"border-green-600 bg-green-50":"border-gray-200")}>Other</button></div></div>
      <button type="button" disabled={!serviceOn||busy} onClick={()=>void createTrip()} className="w-full rounded-lg bg-[#b7f000] px-3 py-2 text-sm font-extrabold text-gray-900 disabled:opacity-50">{busy?"Please wait…":"Find a driver / ڈرائیور تلاش کریں"}</button>
-    </div></div>
+    </div></div>}
   </div>
   )}
 
