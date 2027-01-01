@@ -64,6 +64,29 @@ async function isAdminUser(c: any): Promise<boolean> {
   return !!user && user.emailVerified === true && String(user.email || "").trim().toLowerCase() === "rizwankhan.rk.rk35@gmail.com";
 }
 
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashAdminPin(pin: string, salt: string): Promise<string> {
+  const input = new TextEncoder().encode(salt + ":" + pin);
+  const digest = await crypto.subtle.digest("SHA-256", input);
+  return hex(new Uint8Array(digest));
+}
+
+async function isAdminConsole(c: any, suppliedPin?: string): Promise<boolean> {
+  if (!(await isAdminUser(c))) return false;
+  const user = auth(c).user();
+  const sql = neon(c.env.DATABASE_URL);
+  const [profile] = await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${user.id} LIMIT 1`;
+  const [credential] = await sql`SELECT mobile, pin_salt, pin_hash FROM admin_console_credentials WHERE id=1`;
+  if (!profile || !credential) return false;
+  if (String(profile.mobile ?? "").replace(/[^0-9]/g, "") !== String(credential.mobile ?? "").replace(/[^0-9]/g, "")) return false;
+  if (suppliedPin === undefined) return false;
+  const candidate = await hashAdminPin(String(suppliedPin), String(credential.pin_salt));
+  return candidate === String(credential.pin_hash);
+}
+
 // Ably Web Push: the API key stays server-side. Browser tokens are limited to one account channel.
 app.get("/app-api/ably/config", (c) => {
   const user = auth(c).user();
