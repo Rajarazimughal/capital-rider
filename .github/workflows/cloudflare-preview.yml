@@ -53,6 +53,7 @@ jobs:
             exit 1
           fi
 
+      # Wrangler's versions command supports secret updates when Workers versioning is enabled.
       - name: Set Development database secret on isolated Preview Worker
         run: npx --yes wrangler@4.136.3 versions secret put DATABASE_URL --config wrangler.preview.toml <<< "$DEV_DATABASE_URL"
 
