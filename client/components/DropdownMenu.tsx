@@ -198,10 +198,10 @@ export const DropdownMenuSubContent = forwardRef<
           ref={ref}
           data-slot="dropdown-menu-sub-content"
           className={cn(
-            "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[min(88vw,22rem)] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
+            "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[75vw] max-w-[22rem] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
             "max-h-[100dvh]",
             className,
-            "w-full max-w-full min-w-0",
+            "min-w-0",
           )}
         >
           <div
@@ -269,10 +269,10 @@ export const DropdownMenuContent = forwardRef<
         ref={ref}
         data-slot="dropdown-menu-content"
         className={cn(
-          "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[min(88vw,22rem)] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
+          "fixed inset-y-0 left-0 z-[10000] flex h-[100dvh] w-[75vw] max-w-[22rem] flex-col rounded-none border-r border-border-weak bg-white text-primary shadow-2xl outline-none",
           "max-h-[100dvh]",
           className,
-          "w-full max-w-full min-w-0",
+          "min-w-0",
         )}
       >
         <div
