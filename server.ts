@@ -83,7 +83,7 @@ async function isAdminConsole(c: any, suppliedPin?: string): Promise<boolean> {
   if (!profile || !credential) return false;
   if (String(profile.mobile ?? "").replace(/[^0-9]/g, "") !== String(credential.mobile ?? "").replace(/[^0-9]/g, "")) return false;
   const pin = suppliedPin ?? c.req.header("X-Admin-Pin");
-  if (typeof pin !== "string" || !/^\\d{6}$/.test(pin)) return false;
+  if (typeof pin !== "string" || !/^\d{6}$/.test(pin)) return false;
   const candidate = await hashAdminPin(pin, String(credential.pin_salt));
   return candidate === String(credential.pin_hash);
 }
