@@ -660,8 +660,12 @@ app.post("/app-api/admin-console/setup",async(c)=>{
   await sql`INSERT INTO admin_console_credentials(id,mobile,pin_salt,pin_hash,updated_at) VALUES(1,${profile.mobile},${salt},${digest},NOW()) ON CONFLICT(id) DO UPDATE SET mobile=EXCLUDED.mobile,pin_salt=EXCLUDED.pin_salt,pin_hash=EXCLUDED.pin_hash,updated_at=NOW()`;
   return c.json({ok:true});
  } catch(error) {
-  console.error("[admin-pin] setup failed", error instanceof Error ? error.message : "unknown error");
-  return c.json({error:"PIN save failed on the Development database. Please retry; if it repeats, the server diagnostic is now recorded."},500);
+  const failure = error && typeof error === "object" ? error as { name?: unknown; code?: unknown; cause?: { code?: unknown } } : {};
+  const diagnosticName = typeof failure.name === "string" ? failure.name : "UnknownError";
+  const rawCode = typeof failure.code === "string" ? failure.code : typeof failure.cause?.code === "string" ? failure.cause.code : "unknown";
+  const diagnosticCode = /^[A-Za-z0-9_-]{1,32}$/.test(rawCode) ? rawCode : "unknown";
+  console.error("[admin-pin] setup failed", { name: diagnosticName, code: diagnosticCode });
+  return c.json({error:"PIN save failed on the Development database. Please retry.", diagnostic:diagnosticName + "/" + diagnosticCode},500);
  }
 });
 app.post("/app-api/admin-console/check",async(c)=>{if(!(await isAdminUser(c)))return c.json({error:"Verified Admin email sign-in required."},403);const b=await c.req.json(),mobile=String(b.mobile??"").replace(/[^0-9]/g,""),pin=String(b.pin??"");const sql=neon(c.env.DATABASE_URL),[profile]=await sql`SELECT mobile FROM passenger_profiles WHERE user_id=${auth(c).user().id} LIMIT 1`;if(!profile||String(profile.mobile??"").replace(/[^0-9]/g,"")!==mobile||!(await isAdminConsole(c,pin)))return c.json({error:"Mobile number or PIN is incorrect."},403);return c.json({ok:true});});
