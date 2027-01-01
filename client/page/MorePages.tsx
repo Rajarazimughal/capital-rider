@@ -84,6 +84,7 @@ export function CityToCityPage({mode="passenger"}:{mode?:"passenger"|"driver"}){
 function PassengerCityToCityFlow(){
  const navigate=useNavigate();
  const [stage,setStage]=useState<"home"|"route"|"ride"|"when"|"date"|"details"|"search"|"cancel"|"orders">("home");
+ const [orderFilter,setOrderFilter]=useState<"accepted"|"pending"|"archived">("accepted");
  const [from,setFrom]=useState(""),[to,setTo]=useState(""),[rideType,setRideType]=useState<"private"|"shared">("private");
  const [departure,setDeparture]=useState<"now"|"later">("now"),[date,setDate]=useState(()=>{const d=new Date();return d.toISOString().slice(0,10);}),[time,setTime]=useState("11:00");
  const [passengers,setPassengers]=useState(1),[fare,setFare]=useState(100),[comment,setComment]=useState(""),[payment,setPayment]=useState("Cash");
