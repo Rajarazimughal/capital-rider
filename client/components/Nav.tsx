@@ -272,13 +272,13 @@ export function Nav({ items, layout = "top", className }: NavProps) {
 									"flex flex-col items-center justify-center gap-0.5",
 									"rounded-full px-2 py-1.5",
 									tabSize,
-									"text-[10px] font-medium",
+									"text-[10px] font-bold text-black",
 									"transition-colors duration-150",
 									"outline-none focus-visible:ring-focus-ring/50 focus-visible:ring-[3px]",
 									"[&_svg]:size-6 [&_svg]:shrink-0",
 									active
-										? "bg-btn/10 text-nav-tab-text font-semibold tracking-[-0.01em]"
-										: "text-secondary hover:text-primary",
+										? "bg-green-50 text-green-700 font-extrabold tracking-[-0.01em]"
+										: "text-black font-bold hover:text-green-700",
 								)}
 							>
 								{item.icon}
