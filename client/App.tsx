@@ -21,7 +21,7 @@ import {PageHeader} from "./components/PageHeader";
 import {useRides,useDrivers,useUpdateDriver} from "./data";
 import {Switch} from "./components/Switch";
 import Login from "./pages/Login";
-function LoginRouteGate(){const [status,setStatus]=useState<"checking"|"signed-in"|"signed-out">("checking");useEffect(()=>{let live=true;session.state().then(value=>{if(live)setStatus(value.user?"signed-in":"signed-out");}).catch(()=>{if(live)setStatus("signed-out");});return()=>{live=false;};},[]);if(status==="checking")return <main className="flex min-h-screen items-center justify-center px-4"><Card className="p-4">Checking your sign-in session…</Card></main>;if(status==="signed-in")return <Navigate to="/" replace/>;return <Login/>;}
+function LoginRouteGate(){return <Login/>;}
 type Mode="passenger"|"driver";
 function Shell(){
  const account=useAccount(),navigate=useNavigate(),location=useLocation();
