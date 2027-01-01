@@ -2,7 +2,6 @@
 import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { getApiBearerToken } from "../auth";
 import { Button } from "./Button";
 
 export type UploadedFile = {
@@ -145,46 +144,30 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
       const item: Item = { id, name: file.name, byteSize: file.size, contentType, preview, progress: 0, state: refused ? "error" : "uploading", error: refused };
       if (refused) return item;
 
-      const xhr = new XMLHttpRequest();
-      item.xhr = xhr;
-      xhr.open("POST", endpoint);
-      xhr.setRequestHeader("Content-Type", contentType);
-      xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) patch(id, { progress: Math.min(99, Math.round((e.loaded / e.total) * 100)) });
-      };
-      xhr.onload = () => {
-        let body: Partial<UploadedFile> & { error?: string } = {};
+      void (async () => {
         try {
-          body = JSON.parse(xhr.responseText || "{}");
-        } catch {}
-        if (xhr.status >= 200 && xhr.status < 300 && body.key) {
-          patch(id, {
-            progress: 100,
-            state: "done",
-            xhr: undefined,
-            file: {
-              key: body.key,
-              url: body.url ?? `${endpoint}/${body.key}`,
-              name: body.name ?? file.name,
-              contentType: body.contentType ?? contentType,
-              byteSize: body.byteSize ?? file.size,
-            },
+          // Use the shared app fetch wrapper to attach the active Neon Auth bearer token.
+          patch(id, { progress: 5 });
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": contentType, "X-File-Name": encodeURIComponent(file.name) },
+            body: file,
+            credentials: "same-origin",
           });
-        } else {
-          patch(id, { state: "error", xhr: undefined, error: body.error ?? `Upload failed (${xhr.status})` });
+          let body: Partial<UploadedFile> & { error?: string } = {};
+          try { body = await response.json(); } catch {}
+          if (response.ok && body.key) {
+            patch(id, {
+              progress: 100, state: "done", xhr: undefined,
+              file: { key: body.key, url: body.url ?? `${endpoint}/${body.key}`, name: body.name ?? file.name, contentType: body.contentType ?? contentType, byteSize: body.byteSize ?? file.size },
+            });
+          } else {
+            patch(id, { state: "error", xhr: undefined, error: body.error ?? `Upload failed (${response.status})` });
+          }
+        } catch {
+          patch(id, { state: "error", xhr: undefined, error: "Upload failed: check your connection and sign-in session." });
         }
-      };
-      xhr.onerror = () => patch(id, { state: "error", xhr: undefined, error: "Upload failed: check your connection" });
-      void getApiBearerToken().then((token) => {
-        if (!token) {
-          patch(id, { state: "error", xhr: undefined, error: "Sign in required. Please sign in again and retry this upload." });
-          return;
-        }
-        xhr.withCredentials = true;
-        xhr.setRequestHeader("Authorization", "Bearer " + token);
-        xhr.send(file);
-      }).catch(() => patch(id, { state: "error", xhr: undefined, error: "Sign in required. Please sign in again and retry this upload." }));
+      })();
       return item;
     };
 
