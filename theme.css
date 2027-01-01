@@ -126,6 +126,9 @@
   box-shadow: 0 3px 10px rgb(21 128 61 / .12);
 }
 
+/* Capital Rider green radio controls and consistent payment selector. */
+[data-slot="radio-group-item"][data-state="checked"] { background-color:#16a34a !important; border-color:#15803d !important; }
+
 /* Capital Rider global overlay stacking. */
 body:has([data-slot="dropdown-menu-content"]) [data-slot="nav-mobile"],
 body:has([data-slot="dropdown-menu-content"]) nav[aria-label="Driver navigation"],
