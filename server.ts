@@ -58,7 +58,11 @@ app.use("/app-api/*", async (c, next) => {
   await next();
 });
 
-
+// Development-only Admin allowlist. Keep Production/main unchanged.
+async function isAdminUser(c: any): Promise<boolean> {
+  const user = auth(c).user();
+  return !!user && user.emailVerified === true && String(user.email || "").trim().toLowerCase() === "rizwankhan.rk.rk35@gmail.com";
+}
 
 // Ably Web Push: the API key stays server-side. Browser tokens are limited to one account channel.
 app.get("/app-api/ably/config", (c) => {
