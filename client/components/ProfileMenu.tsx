@@ -122,7 +122,7 @@ export function ProfileMenu({ variant = "floating", className }: ProfileMenuProp
 					<span className="min-w-0 truncate text-sm font-medium text-primary">{name}</span>
 				)}
 				{variant === "tab" && (
-					<span className="max-w-full text-center truncate">{user ? "Profile" : "Sign in"}</span>
+					<span className="max-w-full text-center truncate">{user ? "Profile / پروفائل" : "Sign in / سائن اِن"}</span>
 				)}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
@@ -142,12 +142,12 @@ export function ProfileMenu({ variant = "floating", className }: ProfileMenuProp
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={() => signOut()}>
-							<LogOut /> Sign out
+							<LogOut /> Sign out / سائن آؤٹ
 						</DropdownMenuItem>
 					</>
 				) : (
 					<DropdownMenuItem onSelect={() => signIn()}>
-						<LogIn /> Sign in
+						<LogIn /> Sign in / سائن اِن
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>
