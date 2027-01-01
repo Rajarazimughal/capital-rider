@@ -30,7 +30,7 @@ app.use("/app-api/*", async (c, next) => {
       if (typeof claims.sub === "string") c.set("user", {
         id: claims.sub,
         email: typeof claims.email === "string" ? claims.email : undefined,
-        emailVerified: claims.email_verified === true,
+        emailVerified: claims.emailVerified === true || claims.email_verified === true,
         name: typeof claims.name === "string" ? claims.name : undefined,
         image: typeof claims.picture === "string" ? claims.picture : undefined,
       });
