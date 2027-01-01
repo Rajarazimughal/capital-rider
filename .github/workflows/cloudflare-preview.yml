@@ -54,7 +54,7 @@ jobs:
           fi
 
       - name: Set Development database secret on isolated Preview Worker
-        run: npx --yes wrangler@4.136.3 secret put DATABASE_URL --config wrangler.preview.toml <<< "$DEV_DATABASE_URL"
+        run: npx --yes wrangler@4.136.3 versions secret put DATABASE_URL --config wrangler.preview.toml <<< "$DEV_DATABASE_URL"
 
       - name: Deploy isolated Development Preview Worker
         id: deploy
