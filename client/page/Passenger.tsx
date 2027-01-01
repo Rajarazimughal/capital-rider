@@ -1,6 +1,5 @@
 
 import {useEffect,useMemo,useState} from "react";
-function PaymentLogo({method,className=""}:{method:string;className?:string}){if(method==="JazzCash")return <img src="https://commons.wikimedia.org/wiki/Special:FilePath/JazzCash%20logo%20(2025).png" alt="JazzCash" className={"object-contain "+className}/>;if(method==="Easypaisa")return <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Easypaisa%20Digital%20Bank%20logo.png" alt="Easypaisa" className={"object-contain "+className}/>;return <Banknote className={className+" text-amber-700"}/>;}
 
 import {useNavigate} from "react-router-dom";
 import {ArrowLeft,ArrowRight,MapPin,Navigation,Route,CarFront,MessageSquareText,CalendarDays,Clock3,Search,Users,Info,Package,Car,Share2,X,WalletCards,Flag,UserRound,Banknote,Smartphone,HandCoins} from "lucide-react";
@@ -15,6 +14,7 @@ import {Textarea} from "../components/Textarea";
 import {Switch} from "../components/Switch";
 import {CombinedLocationPicker} from "../components/CombinedLocationPicker";
 import type {Location} from "../data";
+function PaymentLogo({method,className=""}:{method:string;className?:string}){if(method==="JazzCash")return <img src="https://commons.wikimedia.org/wiki/Special:FilePath/JazzCash%20logo%20(2025).png" alt="JazzCash" className={"object-contain "+className}/>;if(method==="Easypaisa")return <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Easypaisa%20Digital%20Bank%20logo.png" alt="Easypaisa" className={"object-contain "+className}/>;return <Banknote className={className+" text-amber-700"}/>;}
 type Vehicle="Bike"|"Rickshaw"|"Mini"|"AC"|"Premium";
 const vehicles:Vehicle[]=["Bike","Rickshaw","Mini","AC","Premium"];
 const icons:Record<Vehicle,string>={Bike:"🏍️",Rickshaw:"🛺",Mini:"🚗",AC:"🚘",Premium:"🚙"};
