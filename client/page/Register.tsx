@@ -13,7 +13,8 @@ const cities=["Peshawar","Islamabad","Rawalpindi","Lahore","Karachi","Other"];
 const vehicleColors=[{value:"White",label:"White / سفید"},{value:"Black",label:"Black / کالا"},{value:"Silver",label:"Silver / سلور"},{value:"Grey",label:"Grey / گرے"},{value:"Red",label:"Red / سرخ"},{value:"Blue",label:"Blue / نیلا"},{value:"Green",label:"Green / سبز"},{value:"Golden",label:"Golden / سنہرا"},{value:"Other",label:"Other / کوئی اور"}];
 const brands=["Suzuki","Toyota","Honda","Kia","Hyundai","Changan","MG","Daihatsu","Nissan","Yamaha","United","Other"];
 const models:Record<string,string[]>={Suzuki:["Alto","Cultus","Wagon R","Mehran","Bolan","Swift","GD 110"],Toyota:["Corolla","Yaris","Fortuner","Hilux","Vitz","Aqua","Prius","Passo"],Honda:["City","Civic","BR-V","HR-V","Vezel","CD 70","CG 125","Pridor"],Kia:["Picanto","Sportage","Sorento"],Hyundai:["Tucson","Sonata","Elantra","Santro"],Changan:["Alsvin","Oshan X7","Karvaan"],MG:["HS","ZS"],Daihatsu:["Mira","Move","Hijet"],Nissan:["Dayz"],Yamaha:["YBR 125","YB 125Z"],United:["United 70","United 100"]};
-const bikeModels=["Honda CD 70","Honda CG 125","Honda Pridor","Yamaha YBR","Suzuki GD 110","United 70","Other"];\nconst truckModels=["Suzuki Ravi","Suzuki Carry","Shehzore","Mazda","Hino","Isuzu","JAC","FAW","Daewoo","Trailer","Container Truck","Other"];
+const bikeModels=["Honda CD 70","Honda CG 125","Honda Pridor","Yamaha YBR","Suzuki GD 110","United 70","Other"];
+const truckModels=["Suzuki Ravi","Suzuki Carry","Shehzore","Mazda","Hino","Isuzu","JAC","FAW","Daewoo","Trailer","Container Truck","Other"];
 const rickshawModels=["Qingqi","Sazgar","New Asia","Tez Raftar","Other"];
 function digits(v:string){return v.replace(/\D/g,"");}
 function formatPhone(v:string){const d=digits(v).slice(0,11);return d.length>4?d.slice(0,4)+"-"+d.slice(4):d;}
