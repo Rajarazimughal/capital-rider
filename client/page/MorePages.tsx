@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, ShieldCheck, Settings, MapPinned, Wallet, Star, ClipboardList, LifeBuoy, Clock, MessageCircle, CalendarDays, ChevronRight, Pencil, X, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { Bell, ShieldCheck, Settings, MapPinned, Wallet, Star, ClipboardList, LifeBuoy, Clock, MessageCircle, CalendarDays, ChevronRight, Pencil, X, ArrowDownLeft, ArrowUpRight, Truck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { PageHeader } from "../components/PageHeader";
@@ -316,3 +316,25 @@ export function HelpPage(){const driverId=useMyDriver();const [role,setRole]=use
  <div className="space-y-3"><div className="space-y-1"><label className="text-sm font-medium">I am using Capital Rider as</label><Select value={role} onValueChange={v=>{setRole(v as "driver"|"passenger");setCategory(v==="driver"?"driver_complaint":"app_suggestion");setSent(false);}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="driver">Driver</SelectItem><SelectItem value="passenger">Passenger</SelectItem></SelectContent></Select></div><div className="space-y-1"><label className="text-sm font-medium">Feedback type</label><Select value={category} onValueChange={v=>{setCategory(v);setSent(false);}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{role==="driver"&&<SelectItem value="driver_complaint">I have a problem / Complaint</SelectItem>}{role==="passenger"&&<SelectItem value="passenger_feedback">Passenger feedback / Complaint</SelectItem>}<SelectItem value="app_suggestion">Suggest a change in the app</SelectItem></SelectContent></Select></div><Textarea value={message} onChange={e=>setMessage(e.target.value)} rows={5} placeholder={category==="driver_complaint"?"Describe the problem you faced…":"Tell us what should be changed or improved…"}/><Button className="w-full" disabled={!message.trim()||busy} onClick={()=>void submit()}>{busy?"Sending…":"Send to Capital Rider Team"}</Button>{sent&&<p className="rounded-lg bg-success-weak p-3 text-sm text-success">Thank you. Your feedback has been sent to the Capital Rider team.</p>}</div>
  <p className="text-xs text-secondary">Your message is saved for the app team to review. This is not a live emergency or instant support service.</p><Link className="block rounded-lg border p-3 text-sm" to="/settings">App settings <span className="float-right">›</span></Link>
  </Hub>}
+
+
+export function FreightPage(){
+ const navigate=useNavigate();
+ const vehicles=[
+  {name:"Mini Truck",detail:"Small household moves and light cargo",capacity:"Up to 1 ton",icon:"🚚"},
+  {name:"Shehzore / Mazda",detail:"Shop deliveries and medium loads",capacity:"1–3 tons",icon:"🚛"},
+  {name:"6-Wheeler Truck",detail:"Bulk goods and commercial freight",capacity:"6–10 tons",icon:"🚛"},
+  {name:"10-Wheeler Truck",detail:"Heavy cargo and long-distance loads",capacity:"10–15 tons",icon:"🚚"},
+  {name:"Trailer / Container",detail:"Large consignments and container freight",capacity:"Heavy loads",icon:"🚛"}
+ ];
+ return <div className="space-y-4 pb-6">
+  <PageHeader title="Freight & Trucks"/>
+  <Card className="space-y-2 p-4">
+   <div className="flex items-center gap-3"><div className="rounded-xl bg-inset p-3"><Truck className="size-7"/></div><div><h2 className="font-bold">Truck transport</h2><p className="text-sm text-secondary">Find the right truck for your goods or register as a truck driver.</p></div></div>
+   <p className="text-sm text-secondary">Choose a vehicle category to see the type of freight service available.</p>
+  </Card>
+  <div className="space-y-2">{vehicles.map(v=><Card key={v.name} className="flex items-center gap-3 p-3"><div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-inset text-2xl">{v.icon}</div><div className="min-w-0 flex-1"><p className="font-semibold">{v.name}</p><p className="text-xs text-secondary">{v.detail}</p><p className="mt-1 text-xs font-semibold text-green-700">{v.capacity}</p></div><ChevronRight className="size-5 shrink-0 text-secondary"/></Card>)}</div>
+  <Card className="space-y-3 p-4"><div><h2 className="font-bold">Register your truck</h2><p className="mt-1 text-sm text-secondary">Truck owners and drivers can submit their driver, vehicle and document details for review.</p></div><Button className="w-full" onClick={()=>navigate("/register?vehicle=Truck")}>Register as a Truck Driver</Button></Card>
+  <p className="text-center text-xs text-secondary">Truck registration is subject to Capital Rider verification and approval.</p>
+ </div>;
+}
