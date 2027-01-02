@@ -78,15 +78,25 @@ function CompactRideCard({ride,canAccept,onAccept,driver,sequence}:{ride:Ride,ca
  if(rejected)return null;
  return <>
  <Card className="w-full overflow-hidden rounded-none border-x-0 border-t-0 border-b border-border-weak bg-background p-0 text-sm shadow-none">
-  <button type="button" onTouchStart={e=>setTouchStart(e.touches[0]?.clientX??null)} onTouchEnd={e=>{if(touchStart===null)return;const dx=(e.changedTouches[0]?.clientX??touchStart)-touchStart;setTouchStart(null);if(dx< -75)void rejectRide();else if(dx>75)setRejected(true);}} onClick={()=>setOpened(true)} className="block w-full p-3.5 text-left active:bg-inset/60 touch-pan-y">
-   <div className="mb-2 flex items-center justify-between gap-2"><span className="rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Ride {sequence??1}</span><span className="text-[11px] font-medium text-secondary">{away>0?away.toFixed(1)+" km away":"Distance updating"}</span><b className="ml-auto text-xl font-extrabold tabular-nums text-foreground">PKR {base.toLocaleString("en-PK")}</b></div>
-   <div className="flex items-center gap-3">
-    <div className="flex w-12 shrink-0 flex-col items-center"><Media image={avatar} initials={ride.riderName??"Passenger"} shape="circle" size="md"/><span className="mt-1 text-[10px] font-bold text-amber-600">★ {Number(ride.riderAverageRating??0).toFixed(1)}</span></div>
-    <div className="min-w-0 flex-1 space-y-1.5">
-     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5"><span className="font-bold text-foreground">{ride.riderName??"Passenger"}</span>{ride.riderPhone&&<span className="text-[11px] font-medium text-secondary">{ride.riderPhone}</span>}<span className="ml-auto text-[10px] text-secondary">{ageSeconds<60?ageSeconds+" sec ago":Math.floor(ageSeconds/60)+" min ago"}</span></div>
-     <p className="break-words text-[13px] leading-snug"><span className="mr-1 font-bold text-emerald-700">FROM</span>{ride.pickupLocationName??"Pickup location"}</p>
-     <p className="break-words text-[13px] leading-snug"><span className="mr-1 font-bold text-rose-600">TO</span>{ride.dropoffLocationName??"Drop-off location"}</p>
-     <div className="flex items-center gap-2 pt-0.5"><span className="rounded-full bg-lime-100 px-2.5 py-0.5 text-[11px] font-bold text-lime-800">{ride.paymentMethod??"Cash"}</span><span className="text-[10px] text-secondary">{Number(ride.estimatedDistanceKm??0).toFixed(1)} km trip</span><span className="ml-auto text-[10px] font-semibold text-secondary">View request ›</span></div>
+  <button type="button" onTouchStart={e=>setTouchStart(e.touches[0]?.clientX??null)} onTouchEnd={e=>{if(touchStart===null)return;const dx=(e.changedTouches[0]?.clientX??touchStart)-touchStart;setTouchStart(null);if(dx< -75)void rejectRide();else if(dx>75)setRejected(true);}} onClick={()=>setOpened(true)} className="block w-full px-3 py-2.5 text-left active:bg-inset/60 touch-pan-y">
+   <div className="flex items-center gap-2.5">
+    <div className="flex w-12 shrink-0 flex-col items-center">
+     <Media image={avatar} initials={ride.riderName??"Passenger"} shape="circle" size="md"/>
+     <span className="mt-0.5 max-w-full truncate text-[10px] font-bold text-foreground">{ride.riderName??"Passenger"}</span>
+     <span className="text-[10px] font-bold text-amber-600">★ {Number(ride.riderAverageRating??0).toFixed(1)}</span>
+    </div>
+    <div className="min-w-0 flex-1">
+     <div className="mb-1 flex items-center justify-between gap-2">
+      <span className="text-[10px] font-medium text-secondary">{away>0?away.toFixed(1)+" km away":"Distance updating"}</span>
+      <b className="text-lg font-extrabold leading-none tabular-nums text-foreground">PKR {base.toLocaleString("en-PK")}</b>
+     </div>
+     <p className="truncate text-[12px] leading-snug"><span className="mr-1 font-extrabold text-emerald-700">FROM</span>{ride.pickupLocationName??"Pickup location"}</p>
+     <p className="mt-0.5 truncate text-[12px] leading-snug"><span className="mr-1 font-extrabold text-rose-600">TO</span>{ride.dropoffLocationName??"Drop-off location"}</p>
+     <div className="mt-1 flex items-center justify-between gap-2">
+      <span className="rounded-full bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-800">{ride.paymentMethod??"Cash"}</span>
+      <span className="text-[10px] font-medium text-secondary">{Number(ride.estimatedDistanceKm??0).toFixed(1)} km trip</span>
+      <span className="text-[10px] font-semibold text-secondary">View ›</span>
+     </div>
     </div>
    </div>
   </button>
