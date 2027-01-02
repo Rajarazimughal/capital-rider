@@ -222,6 +222,30 @@ app.post("/app-api/drivers/me/location",async(c)=>{
  }
  return c.json(row);
 });
+app.post("/app-api/rides/:id/arrived",async(c)=>{
+ const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
+ const sql=neon(c.env.DATABASE_URL),id=c.req.param("id");
+ const [driver]=await sql`SELECT d.id,d.lat,d.lng FROM drivers d JOIN driver_applications da ON regexp_replace(da.phone,'\\D','','g')=regexp_replace(d.phone,'\\D','','g') WHERE da.applicant_user_id=${user.id} AND da.status='approved' AND d.approval_status='approved' ORDER BY d.id DESC LIMIT 1`;
+ if(!driver||driver.lat==null||driver.lng==null)return c.json({error:"Turn on GPS and update your location before marking arrival."},403);
+ const [ride]=await sql`SELECT r.id,r.status,r.driver_arrived_at AS "driverArrivedAt",p.lat AS "pickupLat",p.lng AS "pickupLng" FROM rides r JOIN locations p ON p.id::text=r.pickup_location_id::text WHERE r.id=${id}::bigint AND r.driver_id=${String(driver.id)}::bigint`;
+ if(!ride||ride.status!=="driver assigned")return c.json({error:"This is not your active pickup."},409);
+ const km=6371*2*ASIN(SQRT(POWER(SIN(RADIANS((Number(ride.pickupLat)-Number(driver.lat))/2)),2)+COS(RADIANS(Number(driver.lat)))*COS(RADIANS(Number(ride.pickupLat)))*POWER(SIN(RADIANS((Number(ride.pickupLng)-Number(driver.lng))/2)),2)));
+ if(km>0.15)return c.json({error:"You must be within 150 metres of the pickup point to mark arrival."},403);
+ const [row]=await sql`UPDATE rides SET driver_arrived_at=COALESCE(driver_arrived_at,NOW()) WHERE id=${id}::bigint AND driver_id=${String(driver.id)}::bigint AND status='driver assigned' RETURNING id::text AS id,driver_arrived_at AS "driverArrivedAt"`;
+ return row?c.json(row):c.json({error:"Could not mark arrival."},409);
+});
+app.post("/app-api/rides/:id/start",async(c)=>{
+ const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
+ const b=await c.req.json().catch(()=>({})),sql=neon(c.env.DATABASE_URL),id=c.req.param("id");
+ const [driver]=await sql`SELECT d.id FROM drivers d JOIN driver_applications da ON regexp_replace(da.phone,'\\D','','g')=regexp_replace(d.phone,'\\D','','g') WHERE da.applicant_user_id=${user.id} AND da.status='approved' AND d.approval_status='approved' ORDER BY d.id DESC LIMIT 1`;
+ if(!driver)return c.json({error:"Approved driver profile required."},403);
+ const [ride]=await sql`SELECT status,driver_id AS "driverId",driver_arrived_at AS "driverArrivedAt",ride_pin AS "ridePin" FROM rides WHERE id=${id}::bigint`;
+ if(!ride||String(ride.driverId)!==String(driver.id)||ride.status!=="driver assigned")return c.json({error:"This is not your assigned ride."},409);
+ if(!ride.driverArrivedAt)return c.json({error:"Mark your arrival at the pickup point before starting the ride."},409);
+ if(ride.ridePin&&String(b.ridePin??"")!==String(ride.ridePin))return c.json({error:"The Ride PIN is incorrect."},403);
+ const [row]=await sql`UPDATE rides SET status='on trip' WHERE id=${id}::bigint AND driver_id=${String(driver.id)}::bigint AND status='driver assigned' AND driver_arrived_at IS NOT NULL RETURNING id::text AS id,status`;
+ return row?c.json(row):c.json({error:"Ride could not be started."},409);
+});
 app.get("/app-api/drivers/by/car_number/:value", async (c) => {
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
 	const v = c.req.param("value");
