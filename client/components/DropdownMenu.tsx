@@ -264,7 +264,7 @@ export const DropdownMenuContent = forwardRef<
 
   return (
     <VaulDrawer.Portal>
-      <VaulDrawer.Overlay className="fixed inset-0 z-[9999] bg-black/50" />
+      <VaulDrawer.Overlay className="fixed inset-y-0 right-0 z-[9999] w-[20vw] bg-black/25" />
       <VaulDrawer.Content
         ref={ref}
         data-slot="dropdown-menu-content"
