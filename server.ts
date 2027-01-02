@@ -720,7 +720,8 @@ app.post("/app-api/driver-applications", async (c) => {
  if(!await licenseExpiryIsValid(sql,b.licenseExpiry))return c.json({error:"Driving licence has expired or its expiry date is invalid. Please renew it and enter a valid future date."},400);
  const [row]=await sql`INSERT INTO driver_applications (applicant_user_id,name,phone,city,date_of_birth,gender,profile_photo_key,cnic_number,cnic_front_key,cnic_back_key,license_number,license_key,license_back_key,license_expiry,car_type,vehicle_brand,car_model,model_year,vehicle_color,car_number,vehicle_photo_keys,vehicle_document_key,jazzcash_number,easypaisa_number,status) VALUES (${user.id},${b.name},${b.phone},${b.city},${b.dateOfBirth??null},${b.gender??null},${b.profilePhotoKey},${b.cnicNumber},${b.cnicFrontKey},${b.cnicBackKey??null},${b.licenseNumber??null},${b.licenseFrontKey??null},${b.licenseBackKey??null},${b.licenseExpiry??null},${b.carType},${b.vehicleBrand||null},${b.carModel},${b.modelYear??null},${b.vehicleColor},${b.carNumber},${b.vehiclePhotoKeys},${b.vehicleDocumentKey??null},${b.jazzCashNumber||null},${b.easypaisaNumber||null},'pending') RETURNING id::text AS id,status`;
  await sql`INSERT INTO passenger_profiles(user_id,name,mobile,photo) VALUES(${user.id},${b.name},${b.phone},${b.profilePhotoKey}) ON CONFLICT(user_id) WHERE user_id IS NOT NULL DO UPDATE SET name=EXCLUDED.name,mobile=EXCLUDED.mobile,photo=EXCLUDED.photo`;
- return c.json(row,201);
+ if(!row)return c.json({error:"Driver profile was not found or could not be updated."},404);
+ return c.json(row);
 });
 app.get("/app-api/my-driver-application", async (c) => {
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
