@@ -444,6 +444,14 @@ app.get("/app-api/rides/:id/offers",async(c)=>{
  if(!person||!ride||String(ride.passengerId)!==String(person.id))return c.json({error:"Ride not found for this passenger."},403);
  return c.json(await sql`SELECT o.id::text AS id,o.ride_id::text AS "rideId",o.driver_id::text AS "driverId",o.fare,o.status,o.created_at AS "createdAt",d.name AS "driverName",d.car_type AS "carType",d.car_model AS "carModel",d.car_number AS "carNumber",d.phone AS "driverPhone",d.rating AS rating,d.photo AS photo,d.lat AS "driverLat",d.lng AS "driverLng",(SELECT COUNT(*) FROM rides cr WHERE cr.driver_id=d.id AND cr.status='completed' AND cr.payment_status='received') AS "completedTrips",CASE WHEN d.lat IS NOT NULL AND d.lng IS NOT NULL AND p.lat IS NOT NULL AND p.lng IS NOT NULL THEN 6371*2*ASIN(SQRT(POWER(SIN(RADIANS((p.lat-d.lat)/2)),2)+COS(RADIANS(d.lat))*COS(RADIANS(p.lat))*POWER(SIN(RADIANS((p.lng-d.lng)/2)),2))) ELSE NULL END AS "pickupDistanceKm" FROM ride_offers o JOIN drivers d ON d.id=o.driver_id JOIN rides r ON r.id=o.ride_id JOIN locations p ON p.id::text=r.pickup_location_id::text WHERE o.ride_id=${id}::bigint AND r.status='open' AND r.pickup_time>=NOW()-INTERVAL '20 minutes' AND o.status='pending' ORDER BY "pickupDistanceKm" ASC NULLS LAST,o.created_at ASC`);
 });
+app.post("/app-api/rides/:id/offers/:offerId/decline",async(c)=>{
+ const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
+ const sql=neon(c.env.DATABASE_URL),id=c.req.param("id"),offerId=c.req.param("offerId");
+ const [person]=await sql`SELECT id FROM passenger_profiles WHERE user_id=${user.id} LIMIT 1`;
+ if(!person)return c.json({error:"Passenger profile not found."},403);
+ const [row]=await sql`UPDATE ride_offers SET status='rejected',updated_at=NOW() WHERE id=${offerId}::bigint AND ride_id=${id}::bigint AND status='pending' AND created_at>NOW()-INTERVAL '30 seconds' AND EXISTS(SELECT 1 FROM rides r WHERE r.id=ride_offers.ride_id AND r.passenger_id=${String(person.id)}::bigint AND r.status='open') RETURNING id::text AS id,status`;
+ return row?c.json(row):c.json({error:"This offer is no longer available."},409);
+});
 app.post("/app-api/rides/:id/offers/:offerId/select",async(c)=>{
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);const sql=neon(c.env.DATABASE_URL),id=c.req.param("id"),offerId=c.req.param("offerId");const [service]=await sql`SELECT enabled FROM service_controls WHERE service_key='local_rides'`;if(service?.enabled===false)return c.json({error:'Local rides are temporarily paused by Admin.'},503);
  const [person]=await sql`SELECT id FROM passenger_profiles WHERE user_id=${user.id}`;if(!person)return c.json({error:"Passenger profile not found."},403);
