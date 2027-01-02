@@ -115,9 +115,9 @@ function CompactRideCard({ride,canAccept,onAccept,driver,sequence}:{ride:Ride,ca
    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-white px-4 pt-3 pb-2">
     <div className="flex shrink-0 items-center gap-3 rounded-2xl bg-slate-50 p-3">
      <div className="flex w-[76px] shrink-0 flex-col items-center">
-      <Media image={avatar} initials={ride.riderName??"Passenger"} shape="circle" size="xl"/>
+      <Media image={avatar} initials={ride.riderName??"Passenger"} shape="circle" size="lg"/>
       <span className="mt-1 max-w-full truncate text-xs font-bold text-slate-800">{ride.riderName??"Passenger"}</span>
-      <span className="text-xs font-bold text-amber-600">★ {Number(ride.riderAverageRating??0).toFixed(2)} <span className="font-medium text-slate-500">({Number(ride.riderRatingCount??0)})</span></span>
+      <span className="text-xs font-bold text-amber-600">★ {Number(ride.riderAverageRating??0).toFixed(2)}</span>
      </div>
      <div className="min-w-0 flex-1 space-y-2">
       <div className="flex items-start gap-2"><span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-extrabold text-white">A</span><p className="min-w-0 break-words text-sm font-semibold leading-snug text-slate-800">{ride.pickupLocationName??"Pickup location"}</p></div>
