@@ -97,7 +97,7 @@ function Shell(){
   <RouterRoute path="/help" element={<HelpPage/>}/>
   <RouterRoute path="/messages" element={<MessagesPage/>}/>
   <RouterRoute path="/city-to-city" element={<CityToCityPage mode={mode}/>}/>
-  <RouterRoute path="/freight" element={mode==="driver"&&driverReady?<FreightPage/>:<Navigate to="/register?vehicle=Truck" replace/>}/>
+  <RouterRoute path="/freight" element={mode==="passenger"?<FreightPage/>:mode==="driver"&&driverReady?<FreightPage/>:<Navigate to="/register?vehicle=Truck" replace/>}/>
   <RouterRoute path="/performance" element={mode==="driver"&&driverReady?<PerformancePage/>:<Navigate to="/" replace/>}/>
   <RouterRoute path="/wallet" element={mode==="driver"&&driverReady&&walletEnabled?<WalletPage/>:<Navigate to="/driver" replace/>}/>
   <RouterRoute path="/earnings" element={mode==="driver"&&driverReady?<EarningsPage application={application}/>:<Navigate to="/" replace/>}/>
