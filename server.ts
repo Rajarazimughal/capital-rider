@@ -648,7 +648,7 @@ app.get("/app-api/admin/driver-wallets",async(c)=>{
 app.post("/app-api/driver-wallet/deposit",async(c)=>{
  const user=auth(c).user();if(!user)return c.json({error:"Sign in required"},401);
  const b=await c.req.json(),amount=Number(b.amount),method=String(b.method??"").trim(),reference=String(b.reference??"").trim();
- if(!Number.isFinite(amount)||amount<=0||amount>1000000||!["JazzCash","Easypaisa","Bank Transfer"].includes(method)||!reference||reference.length>120)return c.json({error:"Enter a valid amount, payment method and reference."},400);
+ if(!Number.isFinite(amount)||amount<=0||amount>1000000||!["JazzCash","Easypaisa","Cash"].includes(method)||!reference||reference.length>120)return c.json({error:"Enter a valid amount, payment method and reference."},400);
  const sql=neon(c.env.DATABASE_URL);
  const [driver]=await sql`SELECT d.id FROM drivers d JOIN driver_applications da ON da.phone=d.phone WHERE da.applicant_user_id=${user.id} AND da.status='approved' ORDER BY d.id DESC LIMIT 1`;
  if(!driver)return c.json({error:"Approved driver profile required."},403);
