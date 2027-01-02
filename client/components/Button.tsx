@@ -40,7 +40,7 @@ const buttonVariants = cva(
         "ghost-destructive": "text-error-ink hover:bg-error/10",
       },
       size: {
-        xs: "h-6 gap-1 px-2 has-[>svg:not(.animate-spin)]:px-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-7 gap-1 px-2 has-[>svg:not(.animate-spin)]:px-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         sm: "h-8 gap-1.5 px-3 has-[>svg:not(.animate-spin)]:px-2.5",
         md: "h-9 gap-2 px-4 has-[>svg:not(.animate-spin)]:px-3",
         lg: "h-10 gap-2 px-5 has-[>svg:not(.animate-spin)]:px-4",
