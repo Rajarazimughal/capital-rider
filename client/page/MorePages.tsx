@@ -4,6 +4,7 @@ import { Bell, ShieldCheck, Settings, MapPinned, Wallet, Star, ClipboardList, Li
 import { Link, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { PageHeader } from "../components/PageHeader";
+import { MapFrame } from "../components/MapFrame";
 import { Card } from "../components/Card";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
