@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Search, Crosshair, Loader2 } from "lucide-react";
 import { Label } from "./Label";
+import { MapFrame } from "./MapFrame";
 
 type PickedLocation = { id: string; name: string; area: string; lat: number; lng: number };
 type SearchHit = { place_id: number; display_name: string; lat: string; lon: string };
@@ -72,7 +73,7 @@ export function LocationPicker({ label, value, onChange }: Props) {
     </div>
     <input className="w-full rounded-md border bg-background p-2 text-sm" value={note} onChange={e=>setNote(e.target.value)} placeholder="Gali, ghar number ya qareebi nishani (optional)"/>
     <div className="overflow-hidden rounded-lg border">
-      <iframe key={mapSrc} title={label + " map pin"} srcDoc={mapSrc} sandbox="allow-scripts allow-same-origin" className="h-64 w-full border-0"/>
+      <MapFrame key={mapSrc} title={label + " map pin"} srcDoc={mapSrc} sandbox="allow-scripts allow-same-origin" className="h-64 w-full"/>
       <div className="flex items-center justify-between gap-2 bg-inset px-3 py-2 text-xs text-secondary"><span>Tap your exact location on the map or drag the pin.</span><Crosshair className="size-4 shrink-0"/></div>
     </div>
     <button type="button" disabled={!pin||saving||!query.trim()} onClick={()=>void saveLocation(query.trim(),pin!.lat,pin!.lng,note.trim())} className="w-full rounded-md bg-btn px-3 py-2 text-sm font-medium text-btn-fg disabled:opacity-50">{saving?"Saving location…":value?"Update selected location":"Use this pin / Save location"}</button>
