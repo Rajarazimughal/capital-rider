@@ -193,7 +193,7 @@ export const DropdownMenuSubContent = forwardRef<
   if (isMobile) {
     return (
       <VaulDrawer.Portal>
-        <VaulDrawer.Overlay className="fixed inset-0 z-[9999] bg-black/50" />
+        <VaulDrawer.Overlay className="fixed inset-0 z-[9999] bg-black/25" />
         <VaulDrawer.Content
           ref={ref}
           data-slot="dropdown-menu-sub-content"
