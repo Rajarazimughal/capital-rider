@@ -1,5 +1,6 @@
 
 import { useEffect,useRef,useState } from "react";
+import { createPortal } from "react-dom";
 import { Clock, MapPin, Car, MessageCircle, CheckCircle2, Navigation, Phone } from "lucide-react";
 import { useDrivers, useLocations, useOpenRides, useRides, useUpdateRide, useUpdateDriver, TODAY, shortPlaceName } from "../data";
 import type { Ride, RideStatus, VehicleType, Location } from "../data";
@@ -82,7 +83,7 @@ function CompactRideCard({ride,canAccept,onAccept,driver}:{ride:Ride,canAccept:b
   </button>
   <div className="flex flex-wrap gap-2 px-3 pb-3"><Button size="sm" variant="primary" disabled={!canAccept||busy} onClick={()=>void sendOffer(base)}>Accept</Button><Button size="sm" variant="secondary" onClick={()=>setOpened(true)}>Counter</Button><Button size="sm" variant="secondary" disabled={!canAccept||busy} onClick={()=>void rejectRide()}>Reject</Button>{mapsOpenUrl&&<a href={mapsOpenUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-inset px-3 py-2 text-sm font-medium text-primary">Open in Map</a>}</div>
  </Card>
- {opened&&<div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4" style={{backgroundColor:"rgba(0,0,0,.50)"}} onClick={()=>setOpened(false)}>
+ {opened&&createPortal(<div className="fixed inset-0 z-[9999] flex items-end justify-center p-0 sm:items-center sm:p-4" style={{backgroundColor:"rgba(0,0,0,.50)"}} onClick={()=>setOpened(false)}>
   <section role="dialog" aria-modal="true" aria-label="Ride request details" className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-background shadow-2xl sm:rounded-2xl" onClick={e=>e.stopPropagation()}>
    <div className="sticky top-0 z-10 flex items-center justify-center border-b border-border-weak bg-background px-4 py-3"><b className="text-lg">Ride request</b></div>
    {mapsUrl?<div className="h-64 w-full bg-inset"><iframe title="Driver route to passenger pickup" src={mapsUrl} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div>:<div className="flex h-48 items-center justify-center bg-inset text-sm text-secondary">Pickup map location unavailable</div>}
@@ -94,7 +95,7 @@ function CompactRideCard({ride,canAccept,onAccept,driver}:{ride:Ride,canAccept:b
     <button type="button" onClick={()=>setOpened(false)} className="w-full py-3 text-center text-base font-medium text-secondary">Close</button>
    </div>
   </section>
- </div>}
+ </div>,document.body)}
  </>;
 }
 function DriverHistoryRow({ride,pickup,dropoff,driver,locations,canAccept,onAccept,onComplete,onStart}:{ride:Ride,pickup?:Location,dropoff?:Location,driver:any,locations:Location[],canAccept:boolean,onAccept:(r:Ride)=>void,onComplete:(r:Ride)=>void,onStart:(r:Ride)=>void}){const [expanded,setExpanded]=useState(false);return <div className="rounded-lg border border-border px-3 py-2"><button type="button" className="flex w-full items-center justify-between gap-2 text-left text-sm" onClick={()=>setExpanded(v=>!v)}><span className="min-w-0 truncate font-semibold">#{ride.id} · {shortPlaceName(ride.pickupLocationName??pickup?.name)} → {shortPlaceName(ride.dropoffLocationName??dropoff?.name)}</span><span className="shrink-0 text-right"><b>Rs. {Number(ride.fare).toLocaleString("en-PK")}</b><span className="block text-xs text-secondary">{ride.status} {expanded?"−":"+"}</span></span></button>{expanded&&<div className="mt-2"><RideCard ride={ride} pickup={pickup} dropoff={dropoff} driver={driver} locations={locations} canAccept={canAccept} onAccept={onAccept} onComplete={onComplete} onStart={onStart} showDay={true}/></div>}</div>;}
